@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12151b">
+<title>수식 신호등</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#0e1014;--panel:#171a21;--panel2:#1e222b;--line:#2b303c;--text:#e9ebf1;--muted:#8d95a8;--g:#22c55e;--y:#eab308;--r:#ef4444;--accent:#60a5fa;--head:#12151b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
+header{display:flex;align-items:center;gap:12px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--head);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{font-size:19px;margin:0;display:flex;align-items:center;gap:8px;letter-spacing:-.3px}
+.lamp{display:inline-flex;gap:3px;background:#05070a;padding:4px 6px;border-radius:10px}
+.lamp i{width:10px;height:10px;border-radius:50%;display:block}
+.lamp i:nth-child(1){background:var(--r)}.lamp i:nth-child(2){background:var(--y)}.lamp i:nth-child(3){background:var(--g)}
+header .sp{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px}
+.btn:hover{border-color:#465063}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#08111f;font-weight:700}
+.btn.ghost{background:transparent}
+main{max-width:1100px;margin:0 auto;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn.sm{padding:5px 10px;font-size:13px}
+.hand.wide{max-width:640px;margin-top:20px}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
+.seat{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.seat:hover,.seat:focus-visible{border-color:var(--accent);outline:none}
+.seat .big{font-size:44px;font-weight:900;line-height:1}
+.seat small{color:var(--muted)}
+.seat.taken{opacity:.6}
+.confirm{margin-top:12px;padding:12px;border:1px solid var(--y);border-radius:12px;font-size:14px;display:flex;flex-direction:column;gap:10px}
+.hand .opts{text-align:left}
+.mysecret{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.mysecret .sec{color:var(--text);font-weight:800;letter-spacing:3px;font-size:17px;font-variant-numeric:tabular-nums}
+.foot{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;color:var(--muted);font-size:13px}
+.vline{color:var(--muted);font-size:13px;margin:0 0 12px}
+.mode.hot{border-color:var(--accent)}
+.menu{max-width:760px;margin:20px auto}
+.menu h2{font-size:26px;margin:6px 0 4px}
+.menu p.lead{color:var(--muted);margin:0 0 22px;line-height:1.6}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left}
+.mode:hover{border-color:var(--accent)}
+.mode b{display:block;font-size:17px;margin-bottom:6px}
+.mode span{color:var(--muted);font-size:13px;line-height:1.5}
+.opts{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.opts label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.opts select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px}
+.opts .chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.status .who{font-weight:700;font-size:16px}
+.status .msg{color:var(--muted);font-size:14px;flex:1;min-width:200px}
+.status .msg.err{color:#fca5a5}
+.phase{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:18px;padding:18px 20px;margin-bottom:12px;background:var(--panel);border:2px solid var(--line)}
+.phase.make{border-color:var(--y)}
+.phase.guess{border-color:var(--g)}
+.ph-text{flex:1;min-width:0}
+.ph-title{font-size:clamp(23px,6.4vw,34px);font-weight:900;letter-spacing:-.5px;line-height:1.2;text-wrap:balance}
+.phase.make .ph-title{color:#fde68a}
+.phase.guess .ph-title{color:#bbf7d0}
+.ph-sub{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5}
+.ph-clockwrap{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:130px}
+.ph-clock{font-size:clamp(40px,12vw,60px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.ph-clock.low{color:var(--r);animation:pulse 1s infinite}
+.ph-bar{width:100%;height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.ph-bar i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+.phase.make .ph-bar i{background:var(--y)}
+.phase.guess .ph-bar i{background:var(--g)}
+@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.ph-clock.low{animation:none}}
+.msgline{font-size:14px;color:var(--muted);margin:0 0 12px 4px}
+.msgline.err{color:#fca5a5}
+.cell.bad{background:#4a1212;border-color:var(--r);color:#fecaca}
+.guide h2{margin:0 0 4px}
+.guide h3{font-size:16px;margin:22px 0 8px}
+.guide p,.guide li{color:#c9cedb}
+.guide ol,.guide ul{padding-left:20px;margin:0}
+.guide li{margin-bottom:6px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.flow .stepc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}
+.flow .stepc b{display:block;font-size:14px;color:var(--text)}
+.flow .stepc.make{border-color:var(--y)}
+.flow .stepc.guess{border-color:var(--g)}
+.flow .arr{color:var(--muted)}
+.ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ex .cells{display:flex;gap:3px}
+.ex small{color:var(--muted)}
+.roombar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--muted)}
+.roombar .code{font-size:20px;font-weight:900;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 10px;letter-spacing:1px}
+.roombar .sp{flex:1}
+.bigcode{display:inline-block;font-size:1.5em;background:var(--panel2);border:2px solid var(--accent);border-radius:12px;padding:0 14px;margin-left:6px;letter-spacing:2px}
+.lobby{display:flex;flex-direction:column;gap:14px;margin-top:16px;text-align:left}
+.lobby .btn.pri.big{font-size:18px;padding:14px;border-radius:14px}
+.joinrow{display:flex;gap:8px}
+.joinrow input{flex:1;min-width:0;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:2px}
+.joinrow input:focus{outline:none;border-color:var(--accent)}
+.joinrow .btn{font-size:16px;padding:0 20px;border-radius:12px}
+.or{color:var(--muted);font-size:13px;text-align:center}
+.timer{font-variant-numeric:tabular-nums;background:#05070a;border-radius:8px;padding:5px 10px;font-weight:700}
+.timer.low{color:var(--r)}
+.boards{display:grid;gap:14px;grid-template-columns:1fr}
+.boards.two{grid-template-columns:1fr 1fr}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:120px}
+.board h3{margin:0 0 4px;font-size:15px}
+.board .sub{color:var(--muted);font-size:12px;margin-bottom:10px;min-height:16px}
+.rows{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto;padding-right:4px}
+.row{display:flex;align-items:center;gap:5px}
+.row .n{width:22px;color:var(--muted);font-size:12px;text-align:right;margin-right:4px}
+.cell{width:38px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;background:var(--panel2);border:1px solid var(--line);flex:none}
+.cell.G{background:var(--g);border-color:var(--g);color:#052e12}
+.cell.Y{background:var(--y);border-color:var(--y);color:#3a2a00}
+.cell.R{background:var(--r);border-color:var(--r);color:#3b0606}
+.cell.sm{width:26px;height:30px;font-size:15px;border-radius:6px}
+.row .tag{color:var(--muted);font-size:12px;margin-left:6px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.inputwrap{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.inputrow{display:flex;gap:6px}
+.inputrow .cell{width:48px;height:56px;font-size:26px}
+.inputrow .cell{font-family:inherit;color:var(--text);padding:0}
+.inputrow .cell.cur{border-color:var(--accent);box-shadow:0 0 0 2px #60a5fa55}
+.inputrow .cell.bad{background:#4a1212;border-color:var(--r);color:#fecaca;animation:shake .35s}
+.inputrow .cell.bad.cur{box-shadow:0 0 0 3px #ef444488}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.inputrow .cell.bad{animation:none}}
+.hint{color:var(--muted);font-size:12px;margin-top:-4px}
+.keypad{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:620px}
+.key{height:48px;border-radius:9px;background:#2a303c;border:1px solid #363d4b;font-size:20px;font-weight:700}
+.key:hover{filter:brightness(1.15)}
+.key.G{background:var(--g);color:#052e12;border-color:var(--g)}
+.key.Y{background:var(--y);color:#3a2a00;border-color:var(--y)}
+.key.R{background:#4a1d1d;color:#e9a6a6;border-color:#5b2626}
+.key.wide{grid-column:span 2;font-size:14px;white-space:nowrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.hand{max-width:520px;margin:60px auto;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px}
+.hand h2{margin:0 0 10px}
+.hand p{color:var(--muted);line-height:1.6}
+.result{margin-top:14px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:16px;text-align:center}
+.result h2{margin:0 0 8px}
+.result .secrets{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0 14px}
+.result .secrets>div{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px;line-height:1.65;font-size:14px}
+.modal h2{margin-top:0}
+.modal li{margin-bottom:4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+@media (max-width:1000px){ .boards.two{grid-template-columns:1fr} }
+@media (max-width:820px){
+  .modes,.opts{grid-template-columns:1fr}
+  .cell{width:31px;height:38px;font-size:18px}
+  .inputrow .cell{width:34px;height:44px;font-size:21px}
+  .inputrow{gap:4px}
+  .keypad{grid-template-columns:repeat(8,1fr)}
+  .key{height:44px}
+}
+@media (max-width:480px){
+  main{padding-block:10px}
+  .board{padding:10px}
+  .row{gap:3px}
+  .cell{width:28px;height:34px;font-size:16px;border-radius:6px}
+  .inputrow{gap:3px}
+  .inputrow .cell{width:31px;height:42px;font-size:20px}
+  .inputwrap{padding:12px 8px}
+  .seats{gap:8px}
+  .keypad{gap:4px}
+  .key{font-size:17px}
+  header{padding:10px 12px}
+  .ph-clockwrap{width:100%;align-items:stretch;min-width:0}
+  .phase{padding:14px 16px;gap:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="lamp"><i></i><i></i><i></i></span>수식 신호등</h1>
+  <div class="sp"></div>
+  <button class="btn ghost" onclick="showRules(true)">가이드</button>
+  <button class="btn ghost" onclick="toMenu()">메뉴</button>
+</header>
+<main id="app"></main>
+
+<div class="modal" id="rules" onclick="if(event.target===this)showRules(false)">
+  <div class="box guide" id="guidebox"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+// ================= 수식 엔진 =================
+const N = 9;
+const KEYS = ['1','2','3','4','5','6','7','8','9','0','+','-','×','÷','^','='];
+const OPS = new Set(['+','-','×','÷','^','=']);
+const isOp = c => OPS.has(c);
+const isDigit = c => c >= '0' && c <= '9';
+const disp = c => c === '-' ? '−' : (c ?? '');
+const near = (a,b) => Math.abs(a-b) <= 1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+const fmt = v => Number.isInteger(v) ? String(v) : String(+v.toFixed(6));
+
+const span = (p, n) => Array.from({length:n}, (_,k) => p + k);
+function tokenize(a){
+  a = [...a];
+  if(!a.length) return {err:'비어 있습니다', bad:[]};
+  const t = [], pos = []; let num = '', start = 0;
+  for(let i=0;i<a.length;i++){
+    const c = a[i];
+    if(isDigit(c)){ if(num === '') start = i; num += c; }
+    else {
+      if(num === '') return i === 0 ? {err:'수식이 기호로 시작합니다', bad:[0]} : {err:'기호를 연달아 쓸 수 없습니다', bad:[i-1, i]};
+      t.push(num, c); pos.push(start, i); num = '';
+    }
+  }
+  if(num === '') return {err:'수식이 기호로 끝납니다', bad:[a.length-1]};
+  t.push(num); pos.push(start);
+  for(let k=0;k<t.length;k++){
+    const x = t[k];
+    if(!isOp(x) && x.length > 1 && x[0] === '0') return {err:`0으로 시작하는 수(${x})는 쓸 수 없습니다`, bad:span(pos[k], x.length)};
+  }
+  return {t, pos};
+}
+// 계산 오류는 {code, a, b}로 던진다. a~b는 문제가 된 토큰 범위.
+function evalExpr(t){
+  let i = 0;
+  const num = () => Number(t[i++]);
+  function pow(){
+    const base = num();
+    if(t[i] === '^'){
+      const oi = i++; const e = pow();
+      if(e > 30) throw {code:'exp', a:oi, b:i-1};
+      const r = Math.pow(base, e);
+      if(!isFinite(r) || Math.abs(r) > 1e15) throw {code:'big', a:oi-1, b:i-1};
+      return r;
+    }
+    return base;
+  }
+  function mul(){
+    const s0 = i;
+    let v = pow();
+    while(t[i] === '×' || t[i] === '÷'){
+      const oi = i, o = t[i++], w = pow();
+      if(o === '×') v *= w; else { if(w === 0) throw {code:'div0', a:oi, b:i-1}; v /= w; }
+    }
+    if(Math.abs(v) > 1e15) throw {code:'big', a:s0, b:i-1};
+    return v;
+  }
+  function add(){ let v = mul(); while(t[i] === '+' || t[i] === '-'){ const o = t[i++]; const w = mul(); v = o === '+' ? v + w : v - w; } return v; }
+  const v = add(); if(i !== t.length) throw {code:'parse', a:0, b:t.length-1}; return v;
+}
+// 결과: {ok:true} 또는 {ok:false, msg, bad:[문제가 된 칸 번호]}
+function checkEquation(s){
+  const a = [...s];
+  const empty = []; for(let i=0;i<N;i++) if(a[i] === undefined) empty.push(i);
+  if(empty.length) return {ok:false, msg:`빈 칸이 ${empty.length}개 있습니다. 9칸을 모두 채워 주세요`, bad:empty};
+  const tk = tokenize(a.slice(0, N)); if(tk.err) return {ok:false, msg:tk.err, bad:tk.bad};
+  const groups = [{t:[], pos:[]}], eqPos = [];
+  tk.t.forEach((x,k) => {
+    if(x === '='){ groups.push({t:[], pos:[]}); eqPos.push(tk.pos[k]); }
+    else { const g = groups[groups.length-1]; g.t.push(x); g.pos.push(tk.pos[k]); }
+  });
+  if(groups.length < 2) return {ok:false, msg:'등호(=)가 하나 이상 있어야 합니다', bad:[]};
+  const vals = [];
+  for(const g of groups){
+    try { vals.push(evalExpr(g.t)); }
+    catch(e){
+      const from = g.pos[e.a], to = g.pos[e.b] + g.t[e.b].length - 1;
+      const msg = e.code === 'div0' ? '0으로 나눌 수 없습니다' : e.code === 'exp' ? '지수는 30까지만 쓸 수 있습니다' : '수가 너무 커서 계산할 수 없습니다';
+      return {ok:false, msg, bad:span(from, to - from + 1)};
+    }
+  }
+  const badEq = [];
+  vals.forEach((v,j) => { if(j > 0 && !near(v, vals[0])) badEq.push(eqPos[j-1]); });
+  if(badEq.length) return {ok:false, msg:`등호 양쪽 값이 다릅니다 (${vals.map(fmt).join(' ≠ ')})`, bad:badEq};
+  return {ok:true};
+}
+function score(g, s){
+  const res = Array(N).fill('R'), cnt = {};
+  for(let i=0;i<N;i++){ if(g[i] === s[i]) res[i] = 'G'; else cnt[s[i]] = (cnt[s[i]]||0) + 1; }
+  for(let i=0;i<N;i++){ if(res[i] === 'G') continue; if(cnt[g[i]] > 0){ res[i] = 'Y'; cnt[g[i]]--; } }
+  return res;
+}
+
+// ================= 랜덤 수식 생성 =================
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = rnd(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+function randNum(len){ if(len === 1) return String(Math.random() < .08 ? 0 : 1 + rnd(9)); let s = String(1+rnd(9)); for(let k=1;k<len;k++) s += rnd(10); return s; }
+const OPW = ['+','-','×','÷','^'];
+function randOp(w){ w = w || [3,3,3,2,1]; let r = Math.random()*w.reduce((x,y) => x+y); for(let k=0;k<5;k++){ if((r -= w[k]) < 0) return OPW[k]; } return '+'; }
+function randExpr(L, w){
+  for(let tries=0; tries<100; tries++){
+    const pat = Array(L).fill(0);
+    for(let i=1;i<L-1;i++) if(!pat[i-1] && Math.random() < .38) pat[i] = 1;
+    if(!pat.includes(1)) continue;
+    let s = '', run = 0, ok = true, ops = [];
+    for(let i=0;i<=L;i++){
+      if(i === L || pat[i]){ if(run > 3){ ok = false; break; } if(run) s += randNum(run); run = 0; if(i < L){ const o = randOp(w); s += o; ops.push(o); } }
+      else run++;
+    }
+    if(!ok) continue;
+    if(/\^\d\d/.test(s)) continue;
+    return s;
+  }
+  return null;
+}
+function genEquation(w){
+  for(let t=0; t<30000; t++){
+    const L = [5,5,6,6,7][rnd(5)], R = N - 1 - L;
+    const e = randExpr(L, w); if(!e) continue;
+    const tk = tokenize(e); if(tk.err) continue;
+    let v; try { v = evalExpr(tk.t); } catch { continue; }
+    if(!near(v, Math.round(v))) continue; v = Math.round(v);
+    if(v < 0) continue;
+    if(v === 0 && Math.random() < .85) continue;
+    const vs = String(v); if(vs.length !== R) continue;
+    const eq = Math.random() < .35 ? vs + '=' + e : e + '=' + vs;
+    if(checkEquation(eq).ok) return [...eq];
+  }
+  return [...'123+4=127'];
+}
+
+// 양쪽 모두 식인 수식 (예: 6×7=50-8)
+function genBothSides(){
+  const W = [3,3,3,2.5,2];
+  for(let t=0; t<3000; t++){
+    const L1 = 3 + rnd(3), L2 = N - 1 - L1;
+    const l = randExpr(L1, W); if(!l) continue;
+    const tl = tokenize(l); if(tl.err) continue;
+    let v; try { v = evalExpr(tl.t); } catch { continue; }
+    if(v < 0 || !near(v, Math.round(v))) continue;
+    for(let u=0; u<150; u++){
+      const r = randExpr(L2, W); if(!r || r === l) continue;
+      const tr = tokenize(r); if(tr.err) continue;
+      let x; try { x = evalExpr(tr.t); } catch { continue; }
+      if(near(v, x)){ const eq = l + '=' + r; if(checkEquation(eq).ok) return [...eq]; }
+    }
+  }
+  return null;
+}
+// 어려움 점수: 기호가 많고 종류가 다양할수록, ^·÷·0제곱·양쪽 식일수록 높다
+function eqDifficulty(eq){
+  const s = eq.join('');
+  const ops = [...s].filter(c => isOp(c) && c !== '=');
+  let d = ops.length*2 + new Set(ops).size*1.5;
+  if(s.includes('^')) d += 3;
+  if(/\^0/.test(s) || /\^1(?!\d)/.test(s)) d += 2;
+  if(s.includes('÷')) d += 2;
+  if(s.includes('-')) d += 1;
+  const parts = s.split('=');
+  if(parts.every(p => /\D/.test(p))) d += 4;
+  if(parts.some(p => /^\d{3}$/.test(p))) d -= 2;
+  d += (N - new Set(s).size) * 0.6;
+  // 0과 1로 때우는 시시한 수식은 감점
+  const zeros = (s.match(/0/g) || []).length; if(zeros > 1) d -= (zeros - 1) * 2;
+  d -= ((s.match(/[+\-]0(?!\d)|[×÷]1(?!\d)|(?<!\d)0[+×÷\-]/g) || []).length) * 2.5;
+  try { if(near(evalExpr(tokenize(parts[0]).t), 0)) d -= 6; } catch {}
+  return d;
+}
+function genHard(){
+  const cands = [];
+  for(let k=0;k<14;k++) cands.push(genEquation([3,3,3,2.5,2.5]));
+  for(let k=0;k<6;k++){ const e = genBothSides(); if(e) cands.push(e); }
+  cands.sort((a,b) => eqDifficulty(b) - eqDifficulty(a));
+  return cands[rnd(Math.min(4, cands.length))].slice();
+}
+
+// ================= 컴퓨터 추리 엔진 =================
+// 지금까지 받은 색 판정과 모순되지 않는 9칸 수식을 제한 시간 안에 찾는다.
+function solve(history, timeMs, greensOnly){
+  const allowed = Array.from({length:N}, () => new Set(KEYS));
+  const minC = {}, maxC = {};
+  KEYS.forEach(k => { minC[k] = 0; maxC[k] = N; });
+  for(const op of OPS){ allowed[0].delete(op); allowed[N-1].delete(op); }
+  for(const {g,c} of history){
+    if(!g) continue;
+    const gy = {}, hasR = {};
+    for(let i=0;i<N;i++){
+      const ch = g[i];
+      if(c[i] === 'G'){ allowed[i] = new Set([ch]); gy[ch] = (gy[ch]||0) + 1; }
+      else if(greensOnly) continue;
+      else { allowed[i].delete(ch); if(c[i] === 'Y') gy[ch] = (gy[ch]||0) + 1; else hasR[ch] = true; }
+    }
+    if(greensOnly) continue;
+    for(const ch of new Set(g)){ const n = gy[ch]||0; minC[ch] = Math.max(minC[ch], n); if(hasR[ch]) maxC[ch] = Math.min(maxC[ch], n); }
+  }
+  minC['='] = Math.max(minC['='], 1);
+  const allowedArr = allowed.map(s => [...s]);
+  const deadline = performance.now() + timeMs;
+  const consistent = s => history.every(h => !h.g || (greensOnly ? h.c.every((x,i) => x !== 'G' || s[i] === h.g[i]) : score(h.g, s).join('') === h.c.join('')));
+  let arr, cnt, nodes = 0, local = 0, abort = false, restart = false, fallback = null;
+  const BUDGET = 40000;
+  const deficit = () => { let d = 0; for(const k of KEYS) if(cnt[k] < minC[k]) d += minC[k] - cnt[k]; return d; };
+  function segVal(from, to){ const tk = tokenize(arr.slice(from, to)); if(tk.err) return null; try { return evalExpr(tk.t); } catch { return null; } }
+  function tryFill(i, target){
+    if(target < 0 || !near(target, Math.round(target))) return null;
+    const s = String(Math.round(target)); if(s.length !== N - i) return null;
+    const c2 = {...cnt};
+    for(let k=0;k<s.length;k++){ const ch = s[k]; if(!allowed[i+k].has(ch)) return null; if(++c2[ch] > maxC[ch]) return null; }
+    for(const k of KEYS) if(c2[k] < minC[k]) return null;
+    const cand = arr.slice(0, i).concat([...s]);
+    return (checkEquation(cand).ok && consistent(cand)) ? cand : null;
+  }
+  function dfs(i, lastEq, firstVal){
+    if(abort || restart) return null;
+    nodes++; local++;
+    if((nodes & 511) === 0 && performance.now() > deadline){ abort = true; return null; }
+    if(local > BUDGET){ restart = true; return null; }
+    if(i === N){
+      if(lastEq < 0) return null;
+      const cand = arr.slice();
+      if(!fallback && consistent(cand)) fallback = cand;
+      const v = segVal(lastEq+1, N);
+      if(v !== null && near(v, firstVal) && checkEquation(cand).ok && consistent(cand)) return cand;
+      return null;
+    }
+    for(const ch of shuffle(allowedArr[i])){
+      const prev = arr[i-1];
+      if(isOp(ch)){ if(i === 0 || i === N-1 || isOp(prev)) continue; }
+      else if(i > 0 && prev === '0' && (i === 1 || isOp(arr[i-2]))) continue;
+      if(cnt[ch] + 1 > maxC[ch]) continue;
+      cnt[ch]++; arr[i] = ch;
+      if(deficit() <= N - i - 1){
+        let r = null;
+        if(ch === '='){
+          const v = segVal(lastEq+1, i);
+          if(v !== null && (firstVal === null || near(v, firstVal))){
+            const fv = firstVal === null ? v : firstVal;
+            r = tryFill(i+1, fv) || dfs(i+1, i, fv);
+          }
+        } else r = dfs(i+1, lastEq, firstVal);
+        if(r) return r;
+      }
+      cnt[ch]--; arr[i] = undefined;
+      if(abort || restart) return null;
+    }
+    return null;
+  }
+  while(!abort){
+    arr = Array(N); cnt = {}; KEYS.forEach(k => cnt[k] = 0); local = 0; restart = false;
+    const r = dfs(0, -1, null);
+    if(r) return r;
+    if(!restart) break; // 탐색 공간을 다 봤음
+  }
+  return fallback || genEquation();
+}
+
+// ================= 게임 상태 =================
+const st = { cursor:0, input:[], screen:'menu', mode:null, diff:'normal', makeTime:180, guessTime:120, hard:false };
+const MAKE_OPTS = [[0,'제한 없음'],[60,'1분'],[120,'2분'],[180,'3분'],[300,'5분 (방송 규칙)']];
+const GUESS_OPTS = [[0,'제한 없음'],[30,'30초'],[60,'1분'],[120,'2분'],[180,'3분'],[300,'5분 (방송 규칙)']];
+const optsHTML = (list, cur) => list.map(([v,t]) => `<option value="${v}" ${cur===v?'selected':''}>${t}</option>`).join('');
+const AI_CFG = { easy:{ms:150, greens:1}, normal:{ms:400, greens:.55}, hard:{ms:1500, greens:0} };
+let timerId = null;
+
+function newGame(mode){
+  keepAwake(); st.gameId = Date.now();
+  st.mode = mode ?? st.mode;
+  st.over = false; st.result = null; st.turn = 1; resetInput(); st.msg = ''; st.err = false;
+  if(st.mode === 'solo'){
+    st.players = [{name:'나', board:[]}];
+    st.soloSecret = genHard();
+    st.screen = 'play'; st.phase = 'guess'; st.cur = 0;
+    st.msg = '컴퓨터가 수식을 만들었습니다. 맞혀 보세요!';
+  } else if(st.mode === 'ai'){
+    st.players = [{name:'나', board:[], secret:null}, {name:'컴퓨터', board:[], secret:genHard(), ai:true}];
+    st.screen = 'play'; st.phase = 'secret'; st.cur = 0;
+    st.msg = '컴퓨터가 맞힐 내 비밀 수식을 만드세요.';
+  } else {
+    st.players = [{name:'플레이어 1', board:[], secret:null}, {name:'플레이어 2', board:[], secret:null}];
+    st.screen = 'hand'; st.handTo = 0; st.handNext = 'secret'; st.phase = 'secret'; st.cur = 0;
+  }
+  startTimer(); render();
+}
+const target = i => st.mode === 'solo' ? st.soloSecret : st.players[1-i].secret;
+
+function stopTimer(){ clearInterval(timerId); st.deadline = null; st.timerKey = ''; }
+// 같은 단계(key)면 이어서 세고, 단계가 바뀌면 새로 센다. 새로고침해도 이어지도록 마감 시각을 기억한다.
+function setTimer(key, secs){
+  if(key === st.timerKey) return;
+  stopTimer(); st.timerKey = key;
+  if(!key || !(secs > 0)) return;
+  let dl = Date.now() + secs*1000;
+  const saved = LS.get('eqsig-timer');
+  if(saved && saved.key === key) dl = saved.dl; else LS.set('eqsig-timer', {key, dl});
+  st.deadline = dl; st.total = secs*1000;
+  timerId = setInterval(tickTimer, 250);
+}
+function startTimer(){
+  let key = '', secs = 0;
+  if(st.mode === 'online'){
+    if(st.screen === 'online'){
+      const ph = onlinePhase();
+      if(ph.phase === 'secret' || ph.phase === 'wait-secret'){ key = `on:${on.room?.id}:${on.round}:${on.seat}:make`; secs = on.meta?.makeTime ?? 180; }
+      else if(ph.phase === 'guess' || ph.phase === 'wait-guess'){ key = `on:${on.room?.id}:${on.round}:${on.seat}:g${ph.resolved}`; secs = on.meta?.guessTime ?? 120; }
+    }
+  } else if(st.screen === 'play' && !st.over && st.mode !== 'solo' && (st.phase === 'guess' || st.phase === 'secret') && !st.players[st.cur].ai){
+    key = `${st.gameId}:${st.phase}:${st.cur}:${st.turn}`;
+    secs = st.phase === 'secret' ? st.makeTime : st.guessTime;
+  }
+  setTimer(key, secs);
+}
+const fmtTime = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tickTimer(){
+  if(!st.deadline) return;
+  const ms = st.deadline - Date.now(), left = Math.max(0, Math.ceil(ms/1000));
+  const el = document.getElementById('timer'), bar = document.getElementById('timerbar');
+  if(el){ el.textContent = fmtTime(left); el.classList.toggle('low', left <= 10); }
+  if(bar) bar.style.width = Math.max(0, Math.min(100, ms / st.total * 100)) + '%';
+  if(ms <= 0){ clearInterval(timerId); if(st.firedKey !== st.timerKey){ st.firedKey = st.timerKey; onTimeout(); } }
+}
+function bannerHTML(title, sub, kind){
+  const clock = st.deadline ? `<div class="ph-clockwrap"><div class="ph-clock" id="timer">--:--</div><div class="ph-bar"><i id="timerbar"></i></div></div>` : '';
+  return `<div class="phase ${kind || ''}"><div class="ph-text"><div class="ph-title">${title}</div>${sub ? `<div class="ph-sub">${sub}</div>` : ''}</div>${clock}</div>`;
+}
+const msgLineHTML = () => `<div class="msgline ${st.err ? 'err' : ''}" id="msg" ${st.msg ? '' : 'hidden'}>${esc(st.msg)}</div>`;
+function onTimeout(){
+  if(st.mode === 'online'){ const p = onlinePhase().phase; if(p === 'secret'){ st.input = genHard(); onlineSubmitSecret(true); } else if(p === 'guess') onlineSubmitGuess(null); return; }
+  if(st.phase === 'secret'){ st.input = genHard(); submitSecret(true); }
+  else if(st.phase === 'guess'){ commitGuess(null); }
+}
+
+// ================= 입력 처리 =================
+function resetInput(){ st.input = []; st.cursor = 0; st.bad = null; }
+function setCursor(i){ if(!inputCtx().active) return; st.cursor = i; renderInput(); }
+const filled = a => { for(let i=0;i<N;i++) if(a[i] === undefined) return false; return true; };
+const emptyIdx = a => { const r = []; for(let i=0;i<N;i++) if(a[i] === undefined) r.push(i); return r; };
+// 틀린 칸을 빨갛게 표시하고 커서를 그 칸으로 옮긴다
+function showBad(chk, prefix){
+  st.msg = (prefix || '') + chk.msg; st.err = true;
+  st.bad = new Set(chk.bad || []);
+  if(chk.bad && chk.bad.length) st.cursor = Math.min(...chk.bad);
+  renderStatus(); renderInput();
+}
+function press(k){
+  const ctx = inputCtx(); if(!ctx.active) return;
+  if(k === 'back'){
+    if(st.cursor < N && st.input[st.cursor] !== undefined) st.input[st.cursor] = undefined;
+    else if(st.cursor > 0){ st.cursor--; st.input[st.cursor] = undefined; }
+  }
+  else if(k === 'del'){ if(st.cursor < N) st.input[st.cursor] = undefined; }
+  else if(k === 'left'){ st.cursor = Math.max(0, st.cursor - 1); }
+  else if(k === 'right'){ st.cursor = Math.min(N, st.cursor + 1); }
+  else if(k === 'clear'){ resetInput(); }
+  else if(k === 'enter'){
+    if(st.mode === 'online') return ctx.secret ? onlineSubmitSecret() : onlineSubmitGuess(st.input.slice());
+    return ctx.secret ? submitSecret() : submitGuess();
+  }
+  else if(k === 'rand'){ st.input = genHard(); st.cursor = N; }
+  else if(st.cursor < N){ st.input[st.cursor] = k; st.cursor++; }
+  if(st.err){ st.err = false; st.msg = ''; renderStatus(); }
+  st.bad = null; renderInput();
+}
+document.addEventListener('keydown', e => {
+  if(document.getElementById('rules').classList.contains('on')){ if(e.key === 'Escape') showRules(false); return; }
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.target && e.target.matches && e.target.matches('input, select, textarea')) return;
+  const m = {'*':'×','x':'×','X':'×','/':'÷',':':'÷'};
+  let k = m[e.key] ?? e.key;
+  if(KEYS.includes(k)) press(k);
+  else if(e.key === 'Backspace') press('back');
+  else if(e.key === 'Enter'){ e.preventDefault(); press('enter'); }
+  else if(e.key === 'Escape') press('clear');
+  else if(e.key === 'ArrowLeft') press('left');
+  else if(e.key === 'ArrowRight') press('right');
+  else if(e.key === 'Delete') press('del');
+  else return;
+  e.preventDefault();
+});
+
+function submitSecret(auto){
+  const chk = checkEquation(st.input);
+  if(!chk.ok) return showBad(chk);
+  st.players[st.cur].secret = st.input.slice(); resetInput(); st.err = false;
+  if(st.mode === 'ai'){
+    st.phase = 'guess'; st.cur = 0;
+    st.msg = (auto ? '시간 초과: 비밀 수식을 무작위로 정했습니다. ' : '') + '컴퓨터의 수식을 추리하세요. 성립하지 않는 수식도 제시할 수 있습니다.';
+    st.screen = 'play';
+  } else if(st.cur === 0){
+    st.screen = 'hand'; st.handTo = 1; st.handNext = 'secret'; st.cur = 1; st.phase = 'secret';
+  } else {
+    st.screen = 'hand'; st.handTo = 0; st.handNext = 'guess'; st.cur = 0; st.phase = 'guess';
+  }
+  startTimer(); render();
+}
+function submitGuess(){
+  if(!filled(st.input)) return showBad({msg:'빈 칸을 모두 채워 주세요', bad:emptyIdx(st.input)});
+  if(st.hard){ const chk = checkEquation(st.input); if(!chk.ok) return showBad(chk, '하드 모드: '); }
+  commitGuess(st.input.slice());
+}
+function commitGuess(g){
+  const p = st.players[st.cur];
+  p.pending = g; resetInput(); st.err = false;
+  if(st.mode === 'solo') return resolveTurn();
+  if(st.mode === 'ai'){
+    st.phase = 'thinking'; st.msg = '컴퓨터가 생각 중입니다…'; stopTimer(); render();
+    setTimeout(() => {
+      const ai = st.players[1], cfg = AI_CFG[st.diff];
+      ai.pending = ai.board.length === 0 ? genEquation() : solve(ai.board, cfg.ms, Math.random() < cfg.greens);
+      resolveTurn();
+    }, 60);
+    return;
+  }
+  // 2인
+  if(st.cur === 0){ st.cur = 1; st.msg = (g ? '' : '플레이어 1 시간 초과. ') + '플레이어 2 차례입니다. 플레이어 1은 화면을 보지 마세요.'; startTimer(); render(); }
+  else resolveTurn();
+}
+function resolveTurn(){
+  const wins = [];
+  st.players.forEach((p,i) => {
+    const g = p.pending; delete p.pending;
+    if(!g){ p.board.push({g:null, c:null}); return; }
+    const c = score(g, target(i));
+    p.board.push({g, c});
+    if(c.every(x => x === 'G')) wins.push(i);
+  });
+  if(wins.length){
+    st.over = true; stopTimer();
+    if(st.mode === 'solo') st.result = {title:`🎉 ${st.turn}번 만에 맞혔습니다!`, kind:'win'};
+    else if(wins.length === 2) st.result = {title:'동시 정답! 재경기합니다', kind:'tie'};
+    else if(st.mode === 'ai') st.result = wins[0] === 0 ? {title:`🎉 승리! ${st.turn}턴 만에 컴퓨터 수식을 맞혔습니다`, kind:'win'} : {title:`패배… 컴퓨터가 ${st.turn}턴 만에 내 수식을 맞혔습니다`, kind:'lose'};
+    else st.result = {title:`🎉 ${st.players[wins[0]].name} 승리! (${st.turn}턴)`, kind:'win'};
+    st.phase = 'over'; st.msg = '';
+  } else {
+    st.turn++; st.phase = 'guess'; st.cur = 0;
+    st.msg = st.mode === 'two' ? `턴 ${st.turn}: 플레이어 1 차례입니다. 플레이어 2는 화면을 보지 마세요.` : `턴 ${st.turn}: 다음 수식을 제시하세요.`;
+    startTimer();
+  }
+  render();
+}
+function giveUp(){
+  if(st.over) return;
+  st.over = true; st.phase = 'over'; st.msg = ''; stopTimer();
+  st.result = {title: st.mode === 'solo' ? '포기했습니다' : (st.mode === 'ai' ? '기권패' : `${st.players[st.cur].name} 기권`), kind:'lose'};
+  render();
+}
+
+// ================= 화면 =================
+const $app = document.getElementById('app');
+const cellsHTML = (arr, colors, cls='') => Array.from({length:N}, (_,i) => `<div class="cell ${cls} ${colors ? colors[i] : ''}">${disp(arr?.[i])}</div>`).join('');
+
+function keyColors(board){
+  const best = {}; const rank = {R:1, Y:2, G:3};
+  for(const {g,c} of board){ if(!g) continue; g.forEach((ch,i) => { if(!best[ch] || rank[c[i]] > rank[best[ch]]) best[ch] = c[i]; }); }
+  return best;
+}
+function toMenu(){ stopTimer(); st.screen = 'menu'; st.mode = null; on.phaseKey = ''; render(); }
+function showRules(open){
+  if(open) document.getElementById('guidebox').innerHTML = guideHTML();
+  document.getElementById('rules').classList.toggle('on', open);
+}
+function exampleRow(eq, colors, note){
+  const a = [...eq];
+  const chk = colors === 'check' ? checkEquation(a) : null;
+  const bad = chk && !chk.ok ? new Set(chk.bad) : null;
+  const cells = a.map((c,i) => `<span class="cell sm ${Array.isArray(colors) ? colors[i] : ''} ${bad?.has(i) ? 'bad' : ''}">${disp(c)}</span>`).join('');
+  return `<div class="ex"><span class="cells">${cells}</span><small>${note ?? (chk ? (chk.ok ? '✔ 가능' : '✘ ' + chk.msg) : '')}</small></div>`;
+}
+function guideHTML(){
+  const secret = [...'47=2^5+15'], guess = [...'57=2×5+47'], col = score(guess, secret);
+  return `<h2>게임 가이드</h2>
+  <p>상대가 몰래 만든 <b>9칸짜리 수식</b>을, 신호등 색 힌트만 보고 먼저 맞히는 사람이 이기는 게임입니다.</p>
+
+  <h3>한눈에 보기</h3>
+  <div class="flow">
+    <span class="stepc make"><b>① 수식 만들기</b>제한 시간 안에 비밀 수식</span><span class="arr">→</span>
+    <span class="stepc guess"><b>② 수식 제시하기</b>상대 수식을 추리해 9칸</span><span class="arr">→</span>
+    <span class="stepc"><b>③ 색 공개</b>둘 다 내면 동시에</span><span class="arr">↺ ②로</span>
+    <span class="stepc"><b>🏁 9칸 모두 초록</b>먼저 맞히면 승리</span>
+  </div>
+
+  <h3>📱 폰 두 대로 하는 법</h3>
+  <ol>
+    <li>링크 주인이 공유 메뉴에서 친구를 <b>이메일로 '편집자'로 초대</b>해요. (보기 권한만 있으면 저장이 안 돼서 참가할 수 없어요.)</li>
+    <li>두 사람이 각자 폰으로 링크를 열고 <b>📱 폰 두 대로 대결</b>을 눌러요.</li>
+    <li>한 명은 <b>A</b>, 한 명은 <b>B</b>를 골라요. 둘 다 들어오면 바로 시작해요. 자리 고르는 화면에서 만들기·제시 시간을 정할 수 있어요.</li>
+    <li><b>"수식을 만들어 주세요!"</b> 카운트다운이 끝나기 전에 비밀 수식을 넣고 <b>비밀 수식 확정</b>. 시간이 끝나면 어려운 무작위 수식이 자동으로 정해져요.</li>
+    <li><b>"수식을 제시해 주세요!"</b> 상대 수식을 추리해 9칸을 채우고 <b>제시하기</b>. 둘 다 내면 색이 동시에 공개돼요. 시간이 끝나면 그 턴은 힌트 없이 넘어가요.</li>
+    <li>먼저 9칸을 모두 초록으로 만든 사람이 이겨요. 같은 턴에 둘 다 맞히면 재경기예요.</li>
+  </ol>
+  <p>내 비밀 수식은 <b>내 폰에만</b> 저장되고, 상대가 낸 수식의 채점도 내 폰이 해요. 끝나면 서로의 수식이 공개되고, 처음 봉인한 수식과 같은지 자동으로 확인해요.</p>
+
+  <h3>비밀 수식 규칙</h3>
+  <ul>
+    <li>쓸 수 있는 문자: <b>0~9, + − × ÷ ^ =</b> (같은 문자 여러 번 가능)</li>
+    <li>9칸을 모두 채우고, <b>반드시 성립</b>해야 하며, <b>=</b>가 하나 이상 있어야 해요.</li>
+    <li>기호를 연달아 쓸 수 없고, 0으로 시작하는 수(07)도 안 돼요. 붙은 숫자는 여러 자리 수예요(12는 십이).</li>
+  </ul>
+  ${exampleRow('47=2^5+15', 'check')}
+  ${exampleRow('91×9^0=91', 'check')}
+  ${exampleRow('12++3=456', 'check')}
+  ${exampleRow('5÷0=3-2+1', 'check')}
+  ${exampleRow('1234=5678', 'check')}
+  <p>틀린 수식을 확정하면 문제 있는 칸이 <b style="color:var(--r)">빨갛게</b> 표시되고, 커서가 그 칸으로 옮겨가요. 칸을 눌러서 그 자리만 고치면 돼요.</p>
+
+  <h3>색 읽는 법</h3>
+  <div class="legend"><span><span class="cell sm G">7</span>초록: 그 자리에 맞음</span><span><span class="cell sm Y">7</span>노랑: 수식에 있지만 다른 자리</span><span><span class="cell sm R">7</span>빨강: 수식에 없음</span></div>
+  <p>예를 들어 상대 수식이 <b>47=2^5+15</b>일 때 이렇게 내면:</p>
+  ${exampleRow(guess.join(''), col, '')}
+  <ul>
+    <li>맨 앞 <b>5</b>는 노랑: 5가 수식에 있지만 첫 칸은 아니에요.</li>
+    <li><b>×</b>는 빨강: 상대 수식에 ×가 없어요.</li>
+    <li>끝의 <b>4</b>는 노랑, 마지막 <b>7</b>은 빨강: 상대 수식의 7은 하나뿐인데 이미 두 번째 칸에서 초록으로 쓰였어요. 같은 문자를 정답보다 많이 쓰면 남는 칸은 빨강이에요.</li>
+  </ul>
+
+  <h3>계산 규칙</h3>
+  <ul>
+    <li>계산 순서는 <b>^ → × ÷ → + −</b>. ^는 오른쪽부터 계산해요(2^3^2 = 2^9).</li>
+    <li><b>0제곱은 1</b>이에요. 9^0 = 1, 0^0도 1로 계산해요. 결승전에서 승부를 가른 함정이에요.</li>
+    <li>0으로 나눌 수 없고, 지수는 30까지예요. 나눗셈 결과가 소수여도 양쪽 값이 같으면 성립해요.</li>
+  </ul>
+
+  <h3>추리 팁</h3>
+  <ul>
+    <li>첫 제시는 성립하지 않아도 되니, 서로 다른 숫자와 기호를 최대한 많이 넣어 보세요.</li>
+    <li>키패드 색이 지금까지 알아낸 정보를 보여줘요. 어두운 빨강 키는 빼고 생각하세요.</li>
+    <li>노랑은 자리만 옮기면 되고, =의 위치가 잡히면 양쪽 길이가 보여요.</li>
+  </ul>
+  <p style="color:var(--muted)">키보드: 숫자, + - * / ^ = 입력 · ←→ 칸 이동 · Backspace 지우기 · Enter 제출 · Esc 전체 지우기</p>
+  <div style="text-align:right;margin-top:14px"><button class="btn pri" onclick="showRules(false)">확인</button></div>`;
+}
+
+function render(){
+  if(st.screen === 'menu') return renderMenu();
+  if(st.screen === 'online') return renderOnline();
+  if(st.screen === 'hand') return renderHand();
+  renderPlay();
+}
+function renderMenu(){
+  $app.innerHTML = `
+  <div class="menu">
+    <h2>색깔 신호로 상대의 수식을 맞혀라</h2>
+    <p class="lead">숫자와 + − × ÷ ^ = 로 만든 9칸짜리 비밀 수식을 신호등 힌트만 보고 추리하는 두뇌 게임입니다.<br>
+    <b style="color:var(--g)">초록</b>은 자리까지 맞음, <b style="color:var(--y)">노랑</b>은 있지만 자리가 다름, <b style="color:var(--r)">빨강</b>은 없음. 처음이라면 <a href="#" onclick="showRules(true);return false" style="color:var(--accent)">게임 가이드</a>부터 보세요.</p>
+    <div class="modes">
+      <button class="mode hot" onclick="onlineStart()"><b>📱 폰 두 대로 대결</b><span>한 명이 방을 만들고 친구가 방 코드(예: K)로 들어옵니다. 비밀 수식은 내 폰에만 보관됩니다.</span></button>
+      <button class="mode" onclick="newGame('ai')"><b>🤖 컴퓨터와 대결</b><span>서로의 수식을 동시에 추리합니다. 먼저 9칸을 모두 초록으로 만들면 승리.</span></button>
+      <button class="mode" onclick="newGame('two')"><b>👥 한 기기로 2인 대결</b><span>한 기기에서 번갈아 가며 진행합니다. 비밀 수식을 입력할 때는 상대가 보지 않게 하세요.</span></button>
+      <button class="mode" onclick="newGame('solo')"><b>🧩 혼자 연습</b><span>컴퓨터가 낸 수식을 최소 횟수로 맞혀 보세요.</span></button>
+    </div>
+    <div class="opts">
+      <label>컴퓨터 난이도
+        <select onchange="st.diff=this.value">
+          <option value="easy" ${st.diff==='easy'?'selected':''}>쉬움</option>
+          <option value="normal" ${st.diff==='normal'?'selected':''}>보통</option>
+          <option value="hard" ${st.diff==='hard'?'selected':''}>어려움</option>
+        </select></label>
+      <label for="m-make">수식 만들기 시간
+        <select id="m-make" onchange="st.makeTime=+this.value">${optsHTML(MAKE_OPTS, st.makeTime)}</select></label>
+      <label for="m-guess">수식 제시 시간 (한 턴)
+        <select id="m-guess" onchange="st.guessTime=+this.value">${optsHTML(GUESS_OPTS, st.guessTime)}</select></label>
+      <label class="chk"><input type="checkbox" ${st.hard?'checked':''} onchange="st.hard=this.checked"> 하드 모드 (제시 수식도 성립해야 함)</label>
+    </div>
+  </div>`;
+}
+function renderHand(){
+  const p = st.players[st.handTo];
+  const what = st.handNext === 'secret' ? '비밀 수식을 입력할' : '첫 추리를 할';
+  $app.innerHTML = `<div class="hand"><h2>${p.name}에게 기기를 넘겨주세요</h2>
+    <p>${p.name}이(가) ${what} 차례입니다.<br>${st.handNext === 'secret' ? '상대는 화면을 보지 마세요.' : '이제부터 번갈아 수식을 제시하고, 두 사람이 모두 제시하면 색이 공개됩니다.'}</p>
+    <button class="btn pri" onclick="st.screen='play';startTimer();render()">준비 완료</button></div>`;
+}
+function boardHTML(i){
+  const p = st.players[i];
+  let title, sub = '';
+  if(st.mode === 'solo'){ title = '컴퓨터의 수식 맞히기'; sub = `시도 ${p.board.length}회`; }
+  else if(st.mode === 'ai'){
+    title = i === 0 ? '나 → 컴퓨터 수식' : '컴퓨터 → 내 수식';
+    if(i === 1 && st.players[0].secret) sub = `내 비밀 수식: <b style="color:var(--text);letter-spacing:2px">${st.players[0].secret.map(disp).join('')}</b>`;
+  } else { title = `${p.name} → ${st.players[1-i].name} 수식`; }
+  const rows = p.board.map((h,k) => h.g
+      ? `<div class="row"><span class="n">${k+1}</span>${cellsHTML(h.g, h.c)}${h.c.every(x=>x==='G')?'<span class="tag">정답!</span>':''}</div>`
+      : `<div class="row"><span class="n">${k+1}</span><span class="tag">⏱ 시간 초과 · 힌트 없음</span></div>`).join('');
+  let pend = '';
+  if(st.mode === 'two' && p.pending !== undefined && !st.over) pend = `<div class="row"><span class="n">${p.board.length+1}</span><span class="tag">제출 완료 · 상대 제시 후 공개</span></div>`;
+  if(st.mode === 'ai' && i === 1 && st.phase === 'thinking') pend = `<div class="row"><span class="n">${p.board.length+1}</span><span class="tag">생각 중…</span></div>`;
+  return `<div class="board"><h3>${title}</h3><div class="sub">${sub}</div>
+    <div class="rows">${rows || pend ? rows + pend : '<div class="empty">아직 제시한 수식이 없습니다.</div>'}</div></div>`;
+}
+function renderPlay(){
+  const two = st.mode !== 'solo' && st.phase !== 'secret';
+  let who = '';
+  if(st.phase === 'secret') who = `${st.players[st.cur].name}: 비밀 수식 만들기`;
+  else if(st.phase === 'over') who = '게임 종료';
+  else if(st.mode === 'solo') who = `시도 ${st.turn}`;
+  else who = `턴 ${st.turn}` + (st.mode === 'two' ? ` · ${st.players[st.cur].name}` : '');
+
+  let boards = '';
+  if(st.phase !== 'secret'){
+    boards = `<div class="boards ${two ? 'two' : ''}">${st.players.map((_,i) => boardHTML(i)).join('')}</div>`;
+  }
+  let bottom = '';
+  if(st.phase === 'over'){
+    const secrets = st.mode === 'solo'
+      ? `<div>정답<div style="display:flex;gap:4px">${cellsHTML(st.soloSecret, Array(N).fill('G'), 'sm')}</div></div>`
+      : st.players.map(p => `<div>${p.name}의 수식<div style="display:flex;gap:4px">${cellsHTML(p.secret, null, 'sm')}</div></div>`).join('');
+    bottom = `<div class="result"><h2>${st.result.title}</h2><div class="secrets">${secrets}</div>
+      <div class="actions"><button class="btn pri" onclick="newGame()">${st.result.kind==='tie'?'재경기':'다시 하기'}</button><button class="btn" onclick="toMenu()">메뉴로</button></div></div>`;
+  } else if(st.phase !== 'thinking'){
+    bottom = `<div class="inputwrap" id="inputwrap"></div>`;
+  }
+  let bt = '', bs = '', bk = 'wait';
+  const nm = st.mode === 'two' ? st.players[st.cur].name + ', ' : '';
+  if(st.phase === 'secret'){
+    bt = `${nm}수식을 만들어 주세요!`; bk = 'make';
+    bs = st.mode === 'two' ? '상대는 화면을 보지 마세요 · 9칸, 반드시 성립하는 비밀 수식' : '컴퓨터가 맞힐 9칸 비밀 수식 · 반드시 성립해야 해요';
+  } else if(st.phase === 'guess'){
+    bt = `${nm}수식을 제시해 주세요!`; bk = 'guess';
+    bs = st.mode === 'solo' ? `시도 ${st.turn} · 컴퓨터 수식을 추리해서 9칸을 채우세요` : `턴 ${st.turn} · 상대 수식을 추리해서 9칸을 채우세요`;
+  } else if(st.phase === 'thinking'){ bt = '컴퓨터가 생각 중…'; bs = `턴 ${st.turn}`; }
+  $app.innerHTML = `
+    ${st.phase === 'over' ? '' : bannerHTML(bt, bs, bk)}${msgLineHTML()}
+    ${st.phase === 'secret' ? `<div class="board"><h3>비밀 수식 규칙</h3><div class="sub" style="line-height:1.7">9칸 모두 채우기 · 반드시 성립 · = 1개 이상 · 기호 연속 금지 · 0으로 시작하는 수 금지 · 계산 순서 ^ → × ÷ → + −<br>예) 47=2^5+15, 91×9^0=91, 123+4=127</div></div>` : ''}
+    ${boards}${bottom}`;
+  renderInput(); tickTimer();
+}
+function renderStatus(){
+  const m = document.getElementById('msg'); if(!m) return;
+  m.textContent = st.msg; m.classList.toggle('err', !!st.err); m.hidden = !st.msg;
+}
+function inputCtx(){
+  if(st.mode === 'online'){
+    if(st.screen !== 'online') return {active:false};
+    const p = onlinePhase().phase;
+    return {active: p === 'secret' || p === 'guess', secret: p === 'secret', board: p === 'guess' ? onlineMyBoard() : [], giveUp:false};
+  }
+  if(st.screen !== 'play' || st.over || (st.phase !== 'guess' && st.phase !== 'secret')) return {active:false};
+  return {active:true, secret: st.phase === 'secret', board: st.phase === 'secret' ? [] : st.players[st.cur].board, giveUp: st.phase !== 'secret'};
+}
+function renderInput(){
+  const w = document.getElementById('inputwrap'); if(!w) return;
+  const ctx = inputCtx(), secret = !!ctx.secret;
+  const kc = keyColors(ctx.board || []);
+  const cells = Array.from({length:N}, (_,i) => `<button type="button" class="cell ${i === st.cursor ? 'cur' : ''} ${st.bad?.has(i) ? 'bad' : ''}" onclick="setCursor(${i})" aria-label="${i+1}번 칸">${disp(st.input[i])}</button>`).join('');
+  const keys = KEYS.map(k => `<button class="key ${kc[k]||''}" onclick="press('${k}')">${disp(k)}</button>`).join('');
+  w.innerHTML = `<div class="inputrow">${cells}</div><div class="hint">칸을 누르면 그 자리부터 고칠 수 있어요</div>
+    <div class="keypad">${keys}<button class="key wide" onclick="press('back')">⌫ 지우기</button><button class="key wide" onclick="press('clear')">전체 지우기</button></div>
+    <div class="actions">
+      ${secret ? '<button class="btn" onclick="press(\'rand\')">🎲 무작위 수식</button>' : ''}
+      <button class="btn pri" onclick="press('enter')">${secret ? '비밀 수식 확정' : '제시하기'}</button>
+      ${ctx.giveUp ? `<button class="btn ghost" onclick="giveUp()">${st.mode==='solo'?'포기하고 정답 보기':'기권'}</button>` : ''}
+    </div>`;
+}
+// ================= 화면 꺼짐 방지 =================
+let wakeLock = null;
+async function keepAwake(){
+  if(wakeLock || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+  try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+  catch { wakeLock = null; }
+}
+document.addEventListener('pointerdown', () => { if(st.screen !== 'menu') keepAwake(); });
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState !== 'visible') return;
+  if(st.screen !== 'menu') keepAwake();
+  if(st.mode === 'online' && on.db && on.subscribed){
+    if(on.room && !on.unsubMeta) subscribeMeta();
+    if(on.room && on.round != null) for(const x of ['A','B']) if(!on.unsubP[x]) subscribePlayer(x, on.round);
+    flushWrite();
+  }
+});
+
+// ================= 온라인 2인 (한 링크, 폰 두 대) =================
+// 공유 저장소에는 추리한 수식, 색 판정, 비밀 수식의 해시(봉인값)만 올라간다.
+// 비밀 수식 자체는 각자 폰과 본인만 읽을 수 있는 개인 저장 공간에만 있고,
+// 상대가 낸 수식의 채점도 비밀 수식 주인의 폰이 직접 한다. 게임이 끝나면 공개해서 해시와 채점을 검증한다.
+// 방: rooms/<코드> 문서에 방 정보, rooms/<코드>/<방id>_r<판>/<A|B> 에 각 자리 상태
+const ROOM_TTL = 60*60*1000;   // 1시간 동안 아무 활동이 없으면 그 코드는 다시 쓸 수 있다
+const metaPath = () => `rooms/${on.room.code}`;
+const playerPath = (r, x) => `rooms/${on.room.code}/${on.room.id}_r${r}/${x}`;
+function codeSeq(){ const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', out = []; for(let n=0;n<100;n++) for(const c of L) out.push(n === 0 ? c : c + n); return out; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Claude 밖(일반 웹사이트)에서는 무료 공개 MQTT 서버로 두 폰을 잇는다.
+// 서버에는 제시한 수식·색 판정·비밀 수식의 해시만 올라가고 비밀 수식은 올라가지 않는다.
+// 보관(retained) 메시지를 지원하는 공개 서버만 쓴다. 첫 서버에 못 붙으면 두 번째로.
+const MQTT_URLS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const NS = 'eqsig-k7q2/v1/';
+function topicMatch(f, t){ const a = f.split('/'), b = t.split('/'); return a.length === b.length && a.every((x,i) => x === '+' || x === b[i]); }
+function makeMqttDb(){
+  if(!window.mqtt) return Promise.resolve(null);
+  return new Promise(resolve => {
+    let settled = false, idx = 0, client = null;
+    const cache = new Map(), listeners = new Map(), acked = new Map();
+    const finish = v => { if(!settled){ settled = true; resolve(v); } };
+    function open(){
+      client = mqtt.connect(MQTT_URLS[idx], { clientId:'eqs_' + Math.random().toString(16).slice(2,12), clean:true, keepalive:30, reconnectPeriod:2000, connectTimeout:7000 });
+      client.on('connect', () => { finish(api); if(on.err.startsWith('연결이')){ on.err = ''; if(st.mode === 'online') render(); } });
+      client.on('offline', () => { if(settled && st.mode === 'online'){ on.err = '연결이 끊겨 다시 연결하는 중…'; render(); } });
+      client.on('message', (topic, buf) => {
+        const name = topic.slice(NS.length); let data = null;
+        try { const t = buf.toString(); data = t ? JSON.parse(t) : null; } catch { data = null; }
+        cache.set(name, data);
+        for(const [f, set] of listeners) if(topicMatch(f, name)) set.forEach(fn => fn(name, data));
+      });
+    }
+    open();
+    setTimeout(() => {
+      if(settled) return;
+      try { client.end(true); } catch {}
+      idx = 1; open();
+      setTimeout(() => finish(null), 9000);
+    }, 9000);
+    function sub(filter, fn){
+      let set = listeners.get(filter);
+      if(!set){
+        set = new Set(); listeners.set(filter, set);
+        acked.set(filter, new Promise(res => client.subscribe(NS + filter, {qos:1}, () => res())));
+      }
+      set.add(fn);
+      return () => { set.delete(fn); if(!set.size){ listeners.delete(filter); acked.delete(filter); try { client.unsubscribe(NS + filter); } catch {} } };
+    }
+    const snap = (name, data) => ({ id: name.split('/').pop(), exists: data != null, data: () => data == null ? undefined : JSON.parse(JSON.stringify(data)), metadata:{} });
+    function doc(name){
+      return {
+        set: data => new Promise((res, rej) => client.publish(NS + name, JSON.stringify(data), {qos:1, retain:true}, err => { if(err) rej({code:'unavailable'}); else { cache.set(name, data); res(); } })),
+        get: async (opt) => {
+          if(cache.has(name) && (!(opt && opt.fresh) || listeners.has(name))) return snap(name, cache.get(name));
+          let got = false, val = null;
+          const un = sub(name, (n, d) => { got = true; val = d; });
+          await acked.get(name);
+          const t0 = Date.now(); while(!got && Date.now() - t0 < 1500) await sleep(100);
+          un(); return snap(name, got ? val : null);
+        },
+        onSnapshot(next){
+          let delivered = false;
+          const un = sub(name, (n, d) => { delivered = true; next(snap(n, d)); });
+          if(cache.has(name)){ delivered = true; setTimeout(() => next(snap(name, cache.get(name))), 0); }
+          acked.get(name).then(() => setTimeout(() => { if(!delivered){ delivered = true; next(snap(name, null)); } }, 1000));
+          return un;
+        }
+      };
+    }
+    function collection(name){
+      return { get: async () => {
+        const found = new Map();
+        const un = sub(name + '/+', (n, d) => found.set(n, d));
+        await acked.get(name + '/+'); await sleep(1500); un();
+        const docs = [...found].filter(([,d]) => d != null).map(([n,d]) => snap(n, d));
+        return {docs, size:docs.length, empty:!docs.length};
+      } };
+    }
+    const api = { doc, collection, kind:'mqtt' };
+  });
+}
+const on = { initDone:false, db:null, user:null, uid:null, privateOk:false, meta:null, metaLoaded:false, round:null,
+  docs:{A:undefined, B:undefined}, seat:null, mine:null, mySecret:null, salt:null, unsubMeta:null, unsubP:{},
+  q:Promise.resolve(), err:'', confirmSeat:null, showSecret:false, phaseKey:'', verify:null, claimAt:0 };
+const LS = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const NO_WRITE_MSG = '이 계정은 게임을 저장할 권한이 없어서 대결에 참가할 수 없습니다. 링크를 공유한 사람에게 공유 메뉴에서 이메일로 "편집자(Editor)" 초대를 받아 주세요. 같은 회사·팀 계정이면 "참여자(Contributor)"도 됩니다.';
+const other = s => s === 'A' ? 'B' : 'A';
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function sha(s){
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
+  catch { return 'nohash'; }
+}
+
+async function onlineInit(){
+  if(on.initStarted) return on.initPromise;
+  on.initStarted = true;
+  on.initPromise = (async () => {
+    if(window.claude?.use){
+      try { on.db = (await window.claude.use('db')) ?? null; } catch { on.db = null; }
+      try { on.user = (await window.claude.use('user')) ?? null; } catch { on.user = null; }
+      try { on.uid = await on.user?.id(); } catch {}
+      try { on.canWrite = await on.user?.can?.('data.write'); } catch { on.canWrite = null; }
+    }
+    if(!on.db){ on.db = await makeMqttDb(); on.user = null; on.uid = null; on.canWrite = null; }
+    if(on.uid) on.privateOk = true;
+    else { let d = LS.get('eqsig-dev'); if(!d){ d = 'dev-' + Math.random().toString(36).slice(2,10); LS.set('eqsig-dev', d); } on.uid = d; }
+    on.initDone = true;
+  })();
+  return on.initPromise;
+}
+function onlineStart(){
+  stopTimer(); keepAwake();
+  st.mode = 'online'; st.screen = 'online'; resetInput(); st.msg = ''; st.err = false; on.phaseKey = '';
+  render();
+  onlineInit().then(() => {
+    if(!on.db || on.subscribed){ onlineProcess(); render(); return; }
+    on.subscribed = true;
+    const hash = (location.hash || '').slice(1).toUpperCase();
+    const saved = LS.get('eqsig-room');
+    if(/^[A-Z]\d{0,2}$/.test(hash) && !(saved && saved.code === hash)) joinRoom(hash);
+    else if(saved && saved.code) checkResume(saved);
+    render();
+  });
+}
+function saveRoom(){ LS.set('eqsig-room', on.room ? {code:on.room.code, id:on.room.id, seat:on.seat} : null); }
+function dropRoomSubs(){
+  on.unsubMeta?.(); on.unsubMeta = null;
+  Object.values(on.unsubP).forEach(u => u?.()); on.unsubP = {};
+}
+function enterRoom(code, id, seat){
+  dropRoomSubs(); stopTimer(); on.resume = null;
+  on.room = {code, id}; on.seat = seat || null; on.leftManually = false; on.autoSeat = !seat;
+  on.meta = null; on.metaLoaded = false; on.round = null; on.docs = {A:undefined, B:undefined};
+  on.mine = null; on.mySecret = null; on.salt = null; on.dirty = false; on.verify = null; on.confirmSeat = null;
+  on.err = ''; st.msg = ''; resetInput(); on.claimAt = seat ? Date.now() : 0;
+  saveRoom();
+  try { history.replaceState(null, '', '#' + code); } catch {}
+  on.loadTimer = setTimeout(() => { if(!on.metaLoaded){ on.err = '게임 서버에 아직 연결되지 않았습니다. 인터넷 연결을 확인해 주세요.'; render(); } }, 10000);
+  subscribeMeta();
+  if(seat === 'A') on.mine = null;
+  render();
+}
+function leaveRoom(msg){
+  dropRoomSubs(); stopTimer();
+  on.room = null; on.seat = null; on.mine = null; on.mySecret = null; on.round = null; on.meta = null; on.metaLoaded = false;
+  on.docs = {A:undefined, B:undefined}; on.err = msg || ''; st.msg = ''; resetInput();
+  saveRoom();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  render();
+}
+async function createRoom(){
+  if(on.busy || !on.db) return;
+  on.busy = true; on.err = ''; st.msg = '방을 만드는 중…'; render();
+  try {
+    const list = await on.db.collection('rooms').get();
+    const now = Date.now(), busy = new Set();
+    list.docs.forEach(d => { const m = d.data(); if(m && now - (m.lastActive || 0) < ROOM_TTL) busy.add(d.id); });
+    for(const code of codeSeq()){
+      if(busy.has(code)) continue;
+      const id = now.toString(36) + Math.random().toString(36).slice(2,6);
+      const meta = {id, owner:on.uid, createdAt:now, lastActive:now, round:1, makeTime:st.makeTime, guessTime:st.guessTime, hard:st.hard};
+      await on.db.doc('rooms/' + code).set(meta);
+      await sleep(700);
+      const chk = await on.db.doc('rooms/' + code).get({fresh:true});
+      if(chk.exists && chk.data().id === id){ on.busy = false; st.msg = ''; enterRoom(code, id, 'A'); return; }
+      busy.add(code);
+    }
+    on.err = '빈 방 코드를 찾지 못했어요. 잠시 후 다시 시도해 주세요.';
+  } catch(e){ on.err = '방을 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'; }
+  on.busy = false; st.msg = ''; render();
+}
+async function joinRoom(raw){
+  if(on.busy || !on.db) return;
+  const code = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if(!/^[A-Z]\d{0,2}$/.test(code)){ on.err = '방 코드는 알파벳 한 글자예요. 뒤에 숫자가 붙을 수도 있어요. 예: K, B2'; return render(); }
+  on.busy = true; on.err = ''; st.msg = `${code} 방을 찾는 중…`; render();
+  let m = null;
+  try { const d = await on.db.doc('rooms/' + code).get({fresh:true}); m = d.exists ? d.data() : null; } catch {}
+  on.busy = false; st.msg = '';
+  if(!m || !m.id || Date.now() - (m.lastActive || 0) > ROOM_TTL){ on.err = `${code} 방이 없어요. 코드를 다시 확인해 주세요.`; return render(); }
+  enterRoom(code, m.id, null);
+}
+// 예전에 하던 방이 아직 살아 있으면 로비에 [이어하기]만 보여 준다 (자동으로 들어가지 않음)
+async function checkResume(saved){
+  let m = null;
+  try { const d = await on.db.doc('rooms/' + saved.code).get({fresh:true}); m = d.exists ? d.data() : null; } catch {}
+  if(m && m.id === saved.id && Date.now() - (m.lastActive || 0) < 20*60*1000) on.resume = saved;
+  else { on.resume = null; LS.set('eqsig-room', null); }
+  try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+  render();
+}
+function resumeGame(){ const r = on.resume; on.resume = null; if(r) rejoinRoom(r); }
+function discardResume(){ on.resume = null; LS.set('eqsig-room', null); render(); }
+async function rejoinRoom(saved){
+  let m = null;
+  try { const d = await on.db.doc('rooms/' + saved.code).get({fresh:true}); m = d.exists ? d.data() : null; } catch {}
+  if(m && m.id === saved.id && Date.now() - (m.lastActive || 0) < ROOM_TTL){ enterRoom(saved.code, saved.id, saved.seat || null); }
+  else { LS.set('eqsig-room', null); render(); }
+}
+function roomLink(){ return location.origin + location.pathname + '#' + (on.room?.code || ''); }
+async function shareRoom(){
+  const url = roomLink(), text = `수식 신호등 같이 하자! 방 코드: ${on.room.code}`;
+  try { if(navigator.share){ await navigator.share({title:'수식 신호등', text, url}); return; } } catch(e){ if(e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); st.msg = '링크를 복사했어요. 친구에게 보내 주세요.'; st.err = false; }
+  catch { st.msg = '링크: ' + url; st.err = false; }
+  renderStatus();
+}
+// 방이 살아 있다는 표시 (4분마다)
+setInterval(() => { if(st.mode === 'online' && on.room && on.meta && document.visibilityState === 'visible') setMeta({}); }, 4*60*1000);
+
+// 구독이 끊기면(폰 화면이 꺼졌다 켜질 때 자주 생김) 잠시 뒤 다시 구독한다
+function dbError(e, retry){
+  if(e?.code === 'revoked'){ on.err = '이 페이지에 들어올 권한이 바뀌었습니다. 링크를 다시 열어 주세요.'; render(); return; }
+  on.err = '연결이 잠깐 끊겼습니다. 다시 연결하는 중…'; render();
+  setTimeout(retry, 1500 + Math.random()*1500);
+}
+const clearConnErr = () => { if(on.err.startsWith('게임 저장소') || on.err.startsWith('연결이')) on.err = ''; };
+function subscribeMeta(){
+  on.unsubMeta?.();
+  if(!on.room) return;
+  const room = on.room;
+  on.unsubMeta = on.db.doc(metaPath()).onSnapshot(snap => {
+    if(on.room !== room) return;
+    const m = snap.exists ? snap.data() : null;
+    if(!m || m.id !== room.id){ leaveRoom(`${room.code} 방이 닫혔어요. 새 방을 만들거나 다른 코드로 들어가 주세요.`); return; }
+    on.metaLoaded = true; clearTimeout(on.loadTimer); clearConnErr();
+    on.meta = m;
+    const r = on.meta?.round ?? 1;
+    if(r !== on.round) switchRound(r);
+    onlineProcess(); render();
+  }, e => { on.unsubMeta = null; dbError(e, subscribeMeta); });
+}
+function subscribePlayer(x, r){
+  on.unsubP[x]?.();
+  if(!on.room) return;
+  on.unsubP[x] = on.db.doc(playerPath(r, x)).onSnapshot(snap => {
+    if(r !== on.round) return;
+    clearConnErr();
+    on.docs[x] = snap.exists ? snap.data() : null;
+    onlineProcess(); render();
+  }, e => { on.unsubP[x] = null; dbError(e, () => { if(r === on.round) subscribePlayer(x, r); }); });
+}
+function switchRound(r){
+  Object.values(on.unsubP).forEach(u => u?.()); on.unsubP = {};
+  on.round = r; on.docs = {A:undefined, B:undefined}; on.mine = null; on.mySecret = null; on.salt = null; on.dirty = false;
+  on.verify = null; on.showSecret = false; on.confirmSeat = null; resetInput(); st.msg = '';
+  subscribePlayer('A', r); subscribePlayer('B', r);
+  loadSecret(r);
+}
+const secretKey = (r, s) => `eqsig-secret-${on.room?.id}-r${r}-${s}`;
+async function loadSecret(r){
+  const s = on.seat; if(!s) return;
+  let v = LS.get(secretKey(r, s));
+  if(!v && on.privateOk){
+    try { const d = await on.db.doc(`data/users/${on.uid}/s-${on.room.id}-r${r}-${s}`).get(); if(d.exists) v = d.data(); } catch {}
+  }
+  if(r !== on.round || s !== on.seat || !v) return;
+  on.mySecret = [...v.secret]; on.salt = v.salt;
+  onlineProcess(); render();
+}
+// 내 자리 문서는 나만 쓴다. 항상 최신 전체 상태를 한 번에 하나씩 저장하고, 실패하면 다시 시도한다.
+function myWrite(patch){
+  on.mine = {...(on.mine || {}), ...patch};
+  on.dirty = true;
+  flushWrite();
+}
+function flushWrite(){
+  if(on.writing || !on.dirty || !on.db || !on.room || !on.seat || on.round == null || !on.mine) return;
+  const x = on.seat, r = on.round, body = clone(on.mine);
+  on.writing = true; on.dirty = false;
+  on.db.doc(playerPath(r, x)).set(body).then(() => {
+    on.writing = false; on.writeFails = 0;
+    if(on.err.startsWith('저장이 늦어')){ on.err = ''; render(); }
+    flushWrite();
+  }, e => {
+    on.writing = false;
+    if(e?.code === 'invalid_argument'){
+      on.err = NO_WRITE_MSG;
+      render(); return;
+    }
+    if(r === on.round && x === on.seat) on.dirty = true;
+    on.writeFails = (on.writeFails || 0) + 1;
+    if(on.writeFails >= 2){ on.err = '저장이 늦어지고 있습니다. 다시 시도하는 중…'; render(); }
+    setTimeout(flushWrite, Math.min(8000, 1000 * on.writeFails) + Math.random()*500);
+  });
+}
+const freshDoc = s => ({uid:on.uid, name:`플레이어 ${s}`, commit:null, guesses:[], scores:[], reveal:null, at:Date.now()});
+function setMeta(patch){
+  if(!on.db) return;
+  if(!on.room || !on.meta) return;
+  on.db.doc(metaPath()).set({round: on.round ?? 1, makeTime: 180, guessTime: 120, hard: false, ...on.meta, ...patch, lastActive: Date.now()})
+    .catch(e => { on.err = '설정을 저장하지 못했습니다(' + e.code + ')'; render(); });
+}
+function takeSeat(s, force){
+  const d = on.docs[s];
+  if(d && d.uid !== on.uid && !force){ on.confirmSeat = s; return render(); }
+  on.confirmSeat = null; on.err = ''; on.seat = s; on.leftManually = false; on.claimAt = Date.now(); saveRoom();
+  if(d && d.uid === on.uid) on.mine = clone(d);
+  else { on.mine = null; myWrite(freshDoc(s)); }
+  loadSecret(on.round); onlineProcess(); render();
+}
+function leaveSeat(){ on.leftManually = true; on.seat = null; on.mine = null; on.mySecret = null; saveRoom(); stopTimer(); st.msg = ''; on.phaseKey = ''; render(); }
+
+function onlinePhase(){
+  if(!on.initDone) return {phase:'connecting'};
+  if(!on.db) return {phase:'nodb'};
+  if(!on.room) return {phase:'lobby'};
+  if(!on.metaLoaded || on.round == null) return {phase:'connecting'};
+  const s = on.seat; if(!s) return on.autoSeat ? {phase:'connecting'} : {phase:'seat'};
+  const me = on.mine, op = on.docs[other(s)];
+  if(!me) return {phase:'connecting'};
+  if(!op) return {phase:'wait-join'};
+  if(!me.commit) return {phase:'secret'};
+  if(!op.commit) return {phase:'wait-secret'};
+  const mg = me.guesses || [], og = op.guesses || [], ms = me.scores || [], os = op.scores || [];
+  let k = 0;
+  while(mg[k] !== undefined && og[k] !== undefined && ms[k] !== undefined && os[k] !== undefined) k++;
+  const ALL = 'G'.repeat(N);
+  for(let i=0;i<k;i++){
+    const myWin = os[i] === ALL, opWin = ms[i] === ALL;
+    if(myWin || opWin) return {phase:'over', resolved:i+1, myWin, opWin, me, op};
+  }
+  if(mg.length <= k) return {phase:'guess', resolved:k, me, op};
+  return {phase:'wait-guess', resolved:k, me, op, needSecret: !on.mySecret && og.length > ms.length};
+}
+function onlineProcess(){
+  if(!on.seat && !on.leftManually && on.round != null && on.db){
+    const x = ['A','B'].find(k => on.docs[k] && on.docs[k].uid === on.uid);
+    if(x){ on.seat = x; saveRoom(); on.mine = clone(on.docs[x]); loadSecret(on.round); }
+  }
+  if(on.room && !on.seat && on.autoSeat && on.round != null && on.docs.A !== undefined && on.docs.B !== undefined){
+    on.autoSeat = false;
+    const free = ['B','A'].find(k => !on.docs[k]);
+    if(free){ takeSeat(free); return; }
+  }
+  const s = on.seat;
+  if(s && on.round != null && on.db){
+    const snapMe = on.docs[s], op = on.docs[other(s)];
+    if(snapMe === null && !on.mine) myWrite(freshDoc(s));
+    else if(snapMe && snapMe.uid !== on.uid && Date.now() - on.claimAt > 6000){
+      on.seat = null; on.mine = null; on.mySecret = null; saveRoom();
+      on.err = `다른 사람이 플레이어 ${s} 자리로 들어왔습니다. 자리를 다시 골라 주세요.`;
+    } else if(snapMe && !on.mine && snapMe.uid === on.uid) on.mine = clone(snapMe);
+    // 상대가 낸 수식을 내 비밀 수식으로 채점 (내 폰에서만)
+    if(on.seat && on.mine && op && on.mySecret){
+      const sc = (on.mine.scores || []).slice(); let changed = false;
+      while(op.guesses && op.guesses[sc.length] !== undefined){
+        const g = op.guesses[sc.length];
+        sc.push(g ? score([...g], on.mySecret).join('') : ''); changed = true;
+      }
+      if(changed) myWrite({scores: sc});
+    }
+    const ph = onlinePhase();
+    if(ph.phase === 'over'){
+      if(on.mySecret && on.mine && !on.mine.reveal) myWrite({reveal:{secret:on.mySecret.join(''), salt:on.salt}});
+      if(op?.reveal && !on.verify) verifyOpp(op);
+    }
+  }
+  const ph = onlinePhase();
+  if(st.mode === 'online') startTimer();
+}
+async function verifyOpp(op){
+  on.verify = {pending:true};
+  const sec = op.reveal.secret;
+  const h = await sha(sec + ':' + op.reveal.salt);
+  const commitOk = op.commit === 'nohash' || h === op.commit;
+  const mg = on.mine?.guesses || [], os = op.scores || [];
+  let scoreOk = true;
+  for(let k=0;k<mg.length;k++){
+    if(os[k] === undefined) continue;
+    const exp = mg[k] ? score([...mg[k]], [...sec]).join('') : '';
+    if(exp !== os[k]) scoreOk = false;
+  }
+  on.verify = {commitOk, scoreOk};
+  render();
+}
+async function onlineSubmitSecret(auto){
+  const chk = checkEquation(st.input);
+  if(!chk.ok) return showBad(chk);
+  const secret = st.input.slice(), r = on.round, s = on.seat;
+  const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  on.mySecret = secret; on.salt = salt; resetInput(); st.err = false; st.msg = auto ? '시간 초과: 비밀 수식을 무작위로 정했습니다.' : '';
+  const rec = {secret: secret.join(''), salt, seat: s};
+  LS.set(secretKey(r, s), rec);
+  if(on.privateOk) on.db.doc(`data/users/${on.uid}/s-${on.room.id}-r${r}-${s}`).set(rec).catch(() => {});
+  const commit = await sha(secret.join('') + ':' + salt);
+  if(r !== on.round || s !== on.seat) return;
+  myWrite({commit});
+  onlineProcess(); render();
+}
+function onlineSubmitGuess(g){
+  if(onlinePhase().phase !== 'guess') return;
+  if(g){
+    if(!filled(g)) return showBad({msg:'빈 칸을 모두 채워 주세요', bad:emptyIdx(g)});
+    if(on.meta?.hard){ const chk = checkEquation(g); if(!chk.ok) return showBad(chk, '하드 모드: '); }
+  }
+  const mg = (on.mine.guesses || []).slice(); mg.push(g ? g.join('') : '');
+  resetInput(); st.err = false; st.msg = g ? '' : '시간 초과로 이번 턴은 힌트 없이 넘어갑니다.';
+  myWrite({guesses: mg});
+  onlineProcess(); render();
+}
+function onlineRematch(){ setMeta({round: (on.round || 1) + 1}); }
+function onlineMyBoard(){
+  if(!on.seat) return [];
+  const op = on.docs[other(on.seat)];
+  const k = onlinePhase().resolved || 0;
+  const mg = on.mine?.guesses || [];
+  return mg.slice(0, k).map((g,i) => g ? {g:[...g], c:[...(op?.scores?.[i] || '')]} : {g:null, c:null});
+}
+function onlineOppBoard(){
+  const op = on.docs[other(on.seat)], k = onlinePhase().resolved || 0;
+  const og = op?.guesses || [], ms = on.mine?.scores || [];
+  return og.slice(0, k).map((g,i) => g ? {g:[...g], c:[...(ms[i] || '')]} : {g:null, c:null});
+}
+function rowsHTML(list, pendTag){
+  const rows = list.map((h,k) => h.g
+    ? `<div class="row"><span class="n">${k+1}</span>${cellsHTML(h.g, h.c)}${h.c.length && h.c.every(x => x === 'G') ? '<span class="tag">정답!</span>' : ''}</div>`
+    : `<div class="row"><span class="n">${k+1}</span><span class="tag">⏱ 시간 초과 · 힌트 없음</span></div>`).join('');
+  const pend = pendTag ? `<div class="row"><span class="n">${list.length+1}</span><span class="tag">${pendTag}</span></div>` : '';
+  return rows || pend ? rows + pend : '<div class="empty">아직 제시한 수식이 없습니다.</div>';
+}
+function renderOnline(){
+  const ph = onlinePhase(), s = on.seat;
+  const errBox = on.err ? `<div class="status"><span class="msg err">${esc(on.err)}</span></div>` : '';
+  if(ph.phase === 'connecting'){
+    $app.innerHTML = `${errBox}<div class="hand"><h2>연결하는 중…</h2><p>게임 저장소에 연결하고 있습니다.</p></div>`; return;
+  }
+  if(ph.phase === 'nodb'){
+    $app.innerHTML = `<div class="hand"><h2>여기서는 폰 두 대 대결을 쓸 수 없습니다</h2>
+      <p>게임 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 페이지를 다시 열어 주세요. 그동안 컴퓨터 대결이나 혼자 연습은 할 수 있어요.</p>
+      <button class="btn" onclick="toMenu()">메뉴로</button></div>`; return;
+  }
+  if(ph.phase === 'lobby'){
+    const msg = st.msg ? `<p class="or">${esc(st.msg)}</p>` : '';
+    $app.innerHTML = `${errBox}<div class="hand wide">
+      <h2>폰 두 대로 대결</h2>
+      <p>한 사람이 방을 만들고, 다른 사람이 <b>방 코드</b>를 넣으면 바로 시작해요.</p>
+      ${on.resume ? `<div class="confirm">하던 게임이 있어요 (방 ${esc(on.resume.code)}, 플레이어 ${esc(on.resume.seat || '?')}).
+        <div class="actions"><button class="btn" onclick="resumeGame()">이어하기</button><button class="btn ghost" onclick="discardResume()">지우고 새로 시작</button></div></div>` : ''}
+      <div class="lobby">
+        <button class="btn pri big" onclick="createRoom()" ${on.busy ? 'disabled' : ''}>방 만들기</button>
+        <div class="or">또는 친구가 알려 준 코드로 입장</div>
+        <div class="joinrow"><input id="roomcode" maxlength="3" placeholder="예: K" autocomplete="off" autocapitalize="characters" aria-label="방 코드" onkeydown="if(event.key==='Enter')joinRoom(this.value)"><button class="btn" onclick="joinRoom(document.getElementById('roomcode').value)" ${on.busy ? 'disabled' : ''}>입장</button></div>
+        ${msg}
+        <div class="opts">
+          <label for="l-make">수식 만들기 시간
+            <select id="l-make" onchange="st.makeTime=+this.value">${optsHTML(MAKE_OPTS, st.makeTime)}</select></label>
+          <label for="l-guess">수식 제시 시간 (한 턴)
+            <select id="l-guess" onchange="st.guessTime=+this.value">${optsHTML(GUESS_OPTS, st.guessTime)}</select></label>
+          <label class="chk" for="l-hard"><input id="l-hard" type="checkbox" ${st.hard?'checked':''} onchange="st.hard=this.checked"> 하드 모드</label>
+        </div>
+        <p class="or">시간 설정은 방을 만드는 사람 기준이에요. <button class="btn ghost sm" onclick="showRules(true)">게임 가이드</button></p>
+      </div></div>`;
+    return;
+  }
+  const roomBar = `<div class="roombar">방 코드 <span class="code">${esc(on.room.code)}</span>
+      ${on.db?.kind === 'mqtt' ? '<button class="btn ghost sm" onclick="shareRoom()">링크 보내기</button>' : ''}
+      <span class="sp"></span><button class="btn ghost sm" onclick="leaveRoom()">방 나가기</button></div>`;
+  if(ph.phase === 'seat'){
+    const seatBtn = x => {
+      const d = on.docs[x];
+      const state = !d ? '비어 있음' : (d.uid === on.uid ? '내가 쓰던 자리' : '상대가 참가 중');
+      return `<button class="seat ${d && d.uid !== on.uid ? 'taken' : ''}" onclick="takeSeat('${x}')"><span class="big">${x}</span><span>플레이어 ${x}</span><small>${state}</small></button>`;
+    };
+    const conf = on.confirmSeat ? `<div class="confirm">플레이어 ${on.confirmSeat} 자리는 이미 다른 사람이 쓰고 있습니다. 들어가면 그 사람은 자리에서 빠집니다.
+      <div class="actions"><button class="btn pri" onclick="takeSeat('${on.confirmSeat}', true)">그래도 들어가기</button><button class="btn" onclick="on.confirmSeat=null;render()">취소</button></div></div>` : '';
+    const m = on.meta || {};
+    const warn = on.canWrite === false && !on.err ? `<div class="status"><span class="msg err">${NO_WRITE_MSG}</span></div>` : '';
+    $app.innerHTML = `${errBox}${warn}${roomBar}<div class="hand wide">
+      <h2>어느 쪽으로 할까요?</h2>
+      <p>두 자리가 모두 차 있어요. 원래 자리로 돌아가려면 그 자리를 고르세요.<br>비밀 수식은 내 폰에만 보관되고, 상대 폰에는 색 판정 결과만 전달됩니다.</p>
+      <div class="seats">${seatBtn('A')}${seatBtn('B')}</div>${conf}
+      <p style="margin:12px 0 0"><button class="btn ghost sm" onclick="showRules(true)">처음이라면 게임 가이드 보기</button></p>
+      <div class="opts">
+        <label for="o-make">수식 만들기 시간
+          <select id="o-make" onchange="setMeta({makeTime:+this.value})">${optsHTML(MAKE_OPTS, m.makeTime ?? 180)}</select></label>
+        <label for="o-guess">수식 제시 시간 (한 턴)
+          <select id="o-guess" onchange="setMeta({guessTime:+this.value})">${optsHTML(GUESS_OPTS, m.guessTime ?? 120)}</select></label>
+        <label class="chk" for="o-hard"><input id="o-hard" type="checkbox" ${m.hard?'checked':''} onchange="setMeta({hard:this.checked})"> 하드 모드 (제시 수식도 성립해야 함)</label>
+        <label>지금 판<span style="color:var(--text);font-size:15px">${on.round}번째 판</span></label>
+      </div></div>`;
+    return;
+  }
+  const op = on.docs[other(s)];
+  const turn = (ph.resolved ?? 0) + 1;
+  const msgs = {
+    'secret': '상대가 맞힐 내 비밀 수식을 만드세요. 이 폰에만 저장되고 상대에게는 보이지 않습니다.',
+    'wait-join': `상대가 아직 들어오지 않았습니다. 같은 링크를 열고 플레이어 ${other(s)}를 고르라고 알려 주세요.`,
+    'wait-secret': '상대가 비밀 수식을 만드는 중입니다…',
+    'guess': '상대의 수식을 추리해 제시하세요. 성립하지 않는 수식도 낼 수 있습니다.',
+    'wait-guess': ph.needSecret ? '이 기기에는 내 비밀 수식이 없어서 상대 수식을 채점할 수 없습니다. 비밀 수식을 만든 기기에서 열어 주세요.' : '제출했습니다. 상대가 제시하면 동시에 결과가 공개됩니다.',
+    'over': ''
+  };
+  const B = {
+    'wait-join': [`방 코드<span class="bigcode">${esc(on.room.code)}</span>`, `친구에게 이 코드를 알려 주세요. 친구가 [폰 두 대로 대결]에서 코드를 넣고 들어오면 바로 시작해요.`, 'wait'],
+    'secret': ['수식을 만들어 주세요!', '상대가 맞힐 9칸 비밀 수식 · 내 폰에만 저장되고 상대에게는 안 보여요', 'make'],
+    'wait-secret': ['상대가 수식을 만드는 중…', '내 수식은 저장됐어요. 상대가 다 만들면 바로 제시가 시작돼요.', 'wait'],
+    'guess': ['수식을 제시해 주세요!', `턴 ${turn} · 상대 수식을 추리해서 9칸을 채우세요`, 'guess'],
+    'wait-guess': ph.needSecret ? ['채점할 수 없어요', '이 기기에는 내 비밀 수식이 없어요. 수식을 만든 기기에서 열어 주세요.', 'wait']
+      : ['제출 완료! 상대를 기다리는 중…', `턴 ${turn} · 둘 다 내면 색이 동시에 공개돼요`, 'wait'],
+  }[ph.phase];
+  const banner = B ? bannerHTML(B[0], `플레이어 ${s} · ` + B[1], B[2]) : '';
+  const secretBar = on.mine?.commit ? `<div class="mysecret"><span>내 비밀 수식</span>
+      <span class="sec">${on.mySecret ? (on.showSecret ? on.mySecret.map(disp).join('') : '•••••••••') : '이 기기에 없음'}</span>
+      ${on.mySecret ? `<button class="btn ghost sm" onclick="on.showSecret=!on.showSecret;render()">${on.showSecret ? '가리기' : '보기'}</button>` : ''}</div>` : '';
+  let boards = '';
+  if(['guess','wait-guess','over'].includes(ph.phase)){
+    const myPend = ph.phase === 'wait-guess' ? '제출 완료 · 상대를 기다리는 중' : '';
+    const opPend = ph.phase !== 'over' && (op?.guesses?.length || 0) > (ph.resolved || 0) ? '상대 제출 완료 · 내가 제시하면 공개' : '';
+    boards = `<div class="boards two">
+      <div class="board"><h3>나 → 상대 수식</h3><div class="sub">내가 제시한 수식과 상대 폰이 매긴 색</div><div class="rows">${rowsHTML(onlineMyBoard(), myPend)}</div></div>
+      <div class="board"><h3>상대 → 내 수식</h3><div class="sub">상대가 제시한 수식과 내 폰이 매긴 색</div><div class="rows">${rowsHTML(onlineOppBoard(), opPend)}</div></div>
+    </div>`;
+  }
+  let bottom = '';
+  if(ph.phase === 'secret' || ph.phase === 'guess') bottom = `<div class="inputwrap" id="inputwrap"></div>`;
+  if(ph.phase === 'over'){
+    const title = ph.myWin && ph.opWin ? '동시 정답! 재경기합니다' : ph.myWin ? `🎉 승리! ${ph.resolved}턴 만에 맞혔습니다` : `패배… 상대가 ${ph.resolved}턴 만에 맞혔습니다`;
+    const opSec = op?.reveal?.secret;
+    const v = on.verify;
+    const vline = !opSec ? '상대 수식이 공개되기를 기다리는 중…' : (!v || v.pending) ? '상대 채점을 검증하는 중…'
+      : (v.commitOk && v.scoreOk ? '✔ 상대 수식이 처음 봉인한 것과 같고, 채점도 모두 맞습니다.' : '⚠ 상대 수식이나 채점이 처음 봉인한 내용과 다릅니다.');
+    bottom = `<div class="result"><h2>${title}</h2><div class="secrets">
+        <div>내 수식<div style="display:flex;gap:4px">${cellsHTML(on.mySecret, null, 'sm')}</div></div>
+        <div>상대 수식<div style="display:flex;gap:4px">${opSec ? cellsHTML([...opSec], null, 'sm') : '<span>공개 대기 중</span>'}</div></div>
+      </div><p class="vline">${vline}</p>
+      <div class="actions"><button class="btn pri" onclick="onlineRematch()">${ph.myWin && ph.opWin ? '재경기' : '한 판 더'}</button><button class="btn" onclick="leaveRoom()">방 나가기</button></div></div>`;
+  }
+  const secretHelp = ph.phase === 'secret' ? `<div class="board"><h3>비밀 수식 규칙</h3><div class="sub" style="line-height:1.7">9칸 모두 채우기 · 반드시 성립 · = 1개 이상 · 기호 연속 금지 · 0으로 시작하는 수 금지 · 계산 순서 ^ → × ÷ → + −<br>예) 47=2^5+15, 91×9^0=91, 123+4=127</div></div>` : '';
+  $app.innerHTML = `${errBox}${roomBar}${banner}${msgLineHTML()}
+    ${secretBar}${secretHelp}${boards}${bottom}
+    ${ph.phase !== 'over' && on.meta?.hard ? `<div class="foot"><span>하드 모드</span></div>` : ''}`;
+  renderInput(); tickTimer();
+}
+
+render();
+if(/^#[A-Za-z]\d{0,2}$/.test(location.hash)) onlineStart();
+</script>
+
+</body>
+</html>
