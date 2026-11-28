@@ -54,7 +54,16 @@ main{max-width:1100px;margin:0 auto;padding-block:18px;padding-left:max(16px,env
 .status .who{font-weight:700;font-size:16px}
 .status .msg{color:var(--muted);font-size:14px;flex:1;min-width:200px}
 .status .msg.err{color:#fca5a5}
-.phase{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:18px;padding:18px 20px;margin-bottom:12px;background:var(--panel);border:2px solid var(--line)}
+.phase{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-radius:18px;padding:18px 20px;margin-bottom:12px;background:var(--panel);border:2px solid var(--line);
+  position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--headh,58px) + 8px);z-index:4;box-shadow:0 10px 24px -12px #000c;transition:padding .15s}
+/* 아래로 스크롤하면 배너를 한 줄로 줄여서 화면을 덜 가린다 */
+.scrolled .phase{flex-wrap:nowrap;padding:8px 14px;gap:10px;border-radius:14px}
+.scrolled .ph-title{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scrolled .ph-title .bigcode{font-size:1em;padding:0 8px}
+.scrolled .ph-sub{display:none}
+.scrolled .ph-clockwrap{flex-direction:row;align-items:center;width:auto;min-width:0;gap:8px}
+.scrolled .ph-clock{font-size:26px}
+.scrolled .ph-bar{width:60px;height:6px}
 .phase.make{border-color:var(--y)}
 .phase.guess{border-color:var(--g)}
 .ph-text{flex:1;min-width:0}
@@ -840,6 +849,16 @@ function renderInput(){
       ${ctx.giveUp ? `<button class="btn ghost" onclick="giveUp()">${st.mode==='solo'?'포기하고 정답 보기':'기권'}</button>` : ''}
     </div>`;
 }
+// ================= 상단 고정 배너 =================
+function syncHeaderHeight(){ const h = document.querySelector('header'); if(h) document.documentElement.style.setProperty('--headh', h.offsetHeight + 'px'); }
+window.addEventListener('resize', syncHeaderHeight);
+window.addEventListener('scroll', () => {
+  const b = document.body, y = window.scrollY;
+  if(y > 70 && !b.classList.contains('scrolled')) b.classList.add('scrolled');
+  else if(y < 15 && b.classList.contains('scrolled')) b.classList.remove('scrolled');
+}, {passive:true});
+syncHeaderHeight();
+
 // ================= 화면 꺼짐 방지 =================
 let wakeLock = null;
 async function keepAwake(){
