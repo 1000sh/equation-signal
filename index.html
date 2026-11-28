@@ -110,7 +110,7 @@ main{max-width:1100px;margin:0 auto;padding-block:18px;padding-left:max(16px,env
 .or{color:var(--muted);font-size:13px;text-align:center}
 .timer{font-variant-numeric:tabular-nums;background:#05070a;border-radius:8px;padding:5px 10px;font-weight:700}
 .timer.low{color:var(--r)}
-.boards{display:grid;gap:14px;grid-template-columns:1fr}
+.boards{display:grid;gap:14px;grid-template-columns:1fr;align-items:start}
 .boards.two{grid-template-columns:1fr 1fr}
 .board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:120px}
 .board h3{margin:0 0 4px;font-size:15px}
@@ -129,14 +129,27 @@ main{max-width:1100px;margin:0 auto;padding-block:18px;padding-left:max(16px,env
 .inputrow{display:flex;gap:6px}
 .inputrow .cell{width:48px;height:56px;font-size:26px}
 .inputrow .cell{font-family:inherit;color:var(--text);padding:0}
-.inputrow .cell.cur{border-color:var(--accent);box-shadow:0 0 0 2px #60a5fa55}
+.inputrow .cell{position:relative;transition:transform .08s}
+.inputrow .cell.cur{border:2px solid var(--accent);background:#1b2c47;box-shadow:0 0 0 3px #60a5fa66;transform:translateY(-3px)}
+.inputrow .cell.cur::after{content:"";position:absolute;left:22%;right:22%;bottom:5px;height:3px;border-radius:2px;background:var(--accent);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.inputrow .cell.cur::after{animation:none}}
+.board.fold{padding:0;min-height:0}
+.foldbtn{width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:none;border:0;padding:12px 14px;text-align:left;border-radius:14px}
+.foldbtn:focus-visible{outline:2px solid var(--accent)}
+.foldbtn .ft{font-weight:700;font-size:15px}
+.foldbtn .fs{color:var(--muted);font-size:13px;flex:1;min-width:0}
+.foldbtn .fa{color:var(--accent);font-size:13px;font-weight:700}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bhead h3{margin:0 0 4px}
 .inputrow .cell.bad{background:#4a1212;border-color:var(--r);color:#fecaca;animation:shake .35s}
 .inputrow .cell.bad.cur{box-shadow:0 0 0 3px #ef444488}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.inputrow .cell.bad{animation:none}}
 .hint{color:var(--muted);font-size:12px;margin-top:-4px}
 .keypad{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:620px}
-.key{height:48px;border-radius:9px;background:#2a303c;border:1px solid #363d4b;font-size:20px;font-weight:700}
+.key{height:48px;border-radius:9px;background:#2a303c;border:1px solid #363d4b;font-size:20px;font-weight:700;touch-action:manipulation;transition:transform .06s}
+.key:active,.key.hit{transform:scale(.9);filter:brightness(1.5);box-shadow:0 0 0 2px var(--accent)}
 .key:hover{filter:brightness(1.15)}
 .key.G{background:var(--g);color:#052e12;border-color:var(--g)}
 .key.Y{background:var(--y);color:#3a2a00;border-color:var(--y)}
@@ -542,6 +555,7 @@ function showBad(chk, prefix){
 }
 function press(k){
   const ctx = inputCtx(); if(!ctx.active) return;
+  st.flashKey = k;
   if(k === 'back'){
     if(st.cursor < N && st.input[st.cursor] !== undefined) st.input[st.cursor] = undefined;
     else if(st.cursor > 0){ st.cursor--; st.input[st.cursor] = undefined; }
@@ -768,6 +782,17 @@ function renderHand(){
     <p>${p.name}이(가) ${what} 차례입니다.<br>${st.handNext === 'secret' ? '상대는 화면을 보지 마세요.' : '이제부터 번갈아 수식을 제시하고, 두 사람이 모두 제시하면 색이 공개됩니다.'}</p>
     <button class="btn pri" onclick="st.screen='play';startTimer();render()">준비 완료</button></div>`;
 }
+// 상대가 내 수식을 추리한 기록은 기본으로 접어 둔다 (펼친 상태는 이 기기에 기억)
+function oppFolded(){ if(st.oppFold === undefined){ const v = LS.get('eqsig-oppfold'); st.oppFold = v === null ? true : !!v; } return st.oppFold; }
+function toggleOpp(){ st.oppFold = !oppFolded(); LS.set('eqsig-oppfold', st.oppFold); render(); }
+function oppBoardHTML(title, sub, list, pendTag){
+  if(oppFolded()){
+    const best = Math.max(0, ...list.map(h => h.c ? h.c.filter(x => x === 'G').length : 0));
+    const sum = list.length ? `${list.length}번 제시 · 가장 많이 맞힌 초록 ${best}칸` : '아직 제시 없음';
+    return `<div class="board fold"><button class="foldbtn" onclick="toggleOpp()" aria-expanded="false"><span class="ft">${title}</span><span class="fs">${sum}${pendTag ? ' · ' + pendTag : ''}</span><span class="fa">펼치기 ▾</span></button></div>`;
+  }
+  return `<div class="board"><div class="bhead"><h3>${title}</h3><button class="btn ghost sm" onclick="toggleOpp()" aria-expanded="true">접기 ▴</button></div><div class="sub">${sub}</div><div class="rows">${rowsHTML(list, pendTag)}</div></div>`;
+}
 function boardHTML(i){
   const p = st.players[i];
   let title, sub = '';
@@ -776,6 +801,7 @@ function boardHTML(i){
     title = i === 0 ? '나 → 컴퓨터 수식' : '컴퓨터 → 내 수식';
     if(i === 1 && st.players[0].secret) sub = `내 비밀 수식: <b style="color:var(--text);letter-spacing:2px">${st.players[0].secret.map(disp).join('')}</b>`;
   } else { title = `${p.name} → ${st.players[1-i].name} 수식`; }
+  if(st.mode === 'ai' && i === 1) return oppBoardHTML(title, sub, p.board, st.phase === 'thinking' ? '생각 중…' : '');
   const rows = p.board.map((h,k) => h.g
       ? `<div class="row"><span class="n">${k+1}</span>${cellsHTML(h.g, h.c)}${h.c.every(x=>x==='G')?'<span class="tag">정답!</span>':''}</div>`
       : `<div class="row"><span class="n">${k+1}</span><span class="tag">⏱ 시간 초과 · 힌트 없음</span></div>`).join('');
@@ -840,9 +866,11 @@ function renderInput(){
   const ctx = inputCtx(), secret = !!ctx.secret;
   const kc = keyColors(ctx.board || []);
   const cells = Array.from({length:N}, (_,i) => `<button type="button" class="cell ${i === st.cursor ? 'cur' : ''} ${st.bad?.has(i) ? 'bad' : ''}" onclick="setCursor(${i})" aria-label="${i+1}번 칸">${disp(st.input[i])}</button>`).join('');
-  const keys = KEYS.map(k => `<button class="key ${kc[k]||''}" onclick="press('${k}')">${disp(k)}</button>`).join('');
+  const hit = k => st.flashKey === k ? 'hit' : '';
+  const keys = KEYS.map(k => `<button class="key ${kc[k]||''} ${hit(k)}" onclick="press('${k}')">${disp(k)}</button>`).join('');
+  if(st.flashKey){ clearTimeout(st.flashT); st.flashT = setTimeout(() => { st.flashKey = null; document.querySelectorAll('.key.hit').forEach(e => e.classList.remove('hit')); }, 170); }
   w.innerHTML = `<div class="inputrow">${cells}</div><div class="hint">칸을 누르면 그 자리부터 고칠 수 있어요</div>
-    <div class="keypad">${keys}<button class="key wide" onclick="press('back')">⌫ 지우기</button><button class="key wide" onclick="press('clear')">전체 지우기</button></div>
+    <div class="keypad">${keys}<button class="key wide ${hit('back')}" onclick="press('back')">⌫ 지우기</button><button class="key wide ${hit('clear')}" onclick="press('clear')">전체 지우기</button></div>
     <div class="actions">
       ${secret ? '<button class="btn" onclick="press(\'rand\')">🎲 무작위 수식</button>' : ''}
       <button class="btn pri" onclick="press('enter')">${secret ? '비밀 수식 확정' : '제시하기'}</button>
@@ -1394,7 +1422,7 @@ function renderOnline(){
     const opPend = ph.phase !== 'over' && (op?.guesses?.length || 0) > (ph.resolved || 0) ? '상대 제출 완료 · 내가 제시하면 공개' : '';
     boards = `<div class="boards two">
       <div class="board"><h3>나 → 상대 수식</h3><div class="sub">내가 제시한 수식과 상대 폰이 매긴 색</div><div class="rows">${rowsHTML(onlineMyBoard(), myPend)}</div></div>
-      <div class="board"><h3>상대 → 내 수식</h3><div class="sub">상대가 제시한 수식과 내 폰이 매긴 색</div><div class="rows">${rowsHTML(onlineOppBoard(), opPend)}</div></div>
+      ${oppBoardHTML('상대 → 내 수식', '상대가 제시한 수식과 내 폰이 매긴 색', onlineOppBoard(), opPend)}
     </div>`;
   }
   let bottom = '';
